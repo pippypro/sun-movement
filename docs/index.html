@@ -1295,14 +1295,14 @@ SHARED.classPay = function (students, dateStr) {
   if (neo && n === 1) {
     var st = students[0] || {};
     var m = st.mid && SHARED.getMember ? SHARED.getMember(st.mid) : null;
-    var ph = String((m && m.phone) || "").replace(/\D/g, "");
     var nm = fold((m && m.name) || st.n || "");
-    for (var i = 0; i < SOLO_EXC.length; i++) {
-      var x = SOLO_EXC[i];
-      if ((ph && ph === x.phone.replace(/\D/g, "")) || (nm && nm === x.name)) {
-        return { pay: x.pay, key: "1 học viên (giá riêng)", price: x.pay };
-      }
+    if (!m && nm && SHARED.members) {
+      /* học viên nhập tay, chưa gắn hồ sơ: tìm theo tên, chỉ nhận khi đúng một hồ sơ có giá riêng trùng tên */
+      var hit = SHARED.members().filter(function (x) { return x && +x.soloPay > 0 && fold(x.name) === nm; });
+      if (hit.length === 1) m = hit[0];
     }
+    var sp = m ? +m.soloPay || 0 : 0;
+    if (sp > 0) return { pay: sp, key: "1 học viên (giá riêng)", price: sp };
   }
   if (neo) {
     if (n <= 2) return { pay: 70000, key: "1–2 học viên", price: 70000 };
@@ -1628,7 +1628,7 @@ var SEED = [];
       dinp("Ngày tham gia", "joined") + inp("Loại gói tập", "pack", "VD: Basic, PT, 15") +
       dinp("Ngày hết hạn", "expiry") + inp("Số buổi (tổng)", "total") +
       inp("Số buổi còn", "left", isNew ? "để trống = bằng tổng" : "") + inp("Số buổi đã tập", "used") +
-      dinp("Liên lạc cuối", "contact") +
+      dinp("Liên lạc cuối", "contact") + inp("Giá dạy riêng khi tập 1 mình (đ)", "soloPay", "để trống = theo thang chung") +
       '<label class="full">Ghi chú<textarea id="f_notes" rows="2">' + esc(v.notes) + "</textarea></label></div>" +
       '<div class="row">' + (isNew ? "" : '<button id="fDel" class="danger">Xóa</button>') +
       '<span class="spacer"></span><button id="fNo">Hủy</button><button id="fYes" class="primary">Lưu</button></div>');
@@ -1653,6 +1653,7 @@ var SEED = [];
       var _c = iso2d(val("contact"));
       o.contact = _c || (parseDate(v.contact) ? "" : (v.contact || ""));
       o.notes = t(val("notes"));
+      var _sp = toNum(val("soloPay")); if (_sp > 0) o.soloPay = _sp; else delete o.soloPay;
       if (isNew) members.push(o);
       save(); closeDlg(); render();
     };
@@ -1839,7 +1840,7 @@ var SEED = [];
       "</div>" +
       '<div class="mdgrid">' +
         '<div class="box"><div class="thead">Thông tin</div><div class="pad">' +
-          kv("Giới tính", m.gender) + kv("SĐT", m.phone) + kv("Email", m.email) + kv("Ngày tham gia", m.joined) + kv("Liên lạc cuối", m.contact) +
+          kv("Giới tính", m.gender) + kv("SĐT", m.phone) + kv("Email", m.email) + kv("Ngày tham gia", m.joined) + kv("Liên lạc cuối", m.contact) + (+m.soloPay > 0 ? kv("Giá dạy riêng (tập 1 mình)", money(+m.soloPay)) : "") +
           '<div class="kv kvn"><span>Ghi chú</span><b>' + (m.notes ? esc(m.notes) : '<i class="ok">–</i>') + "</b></div>" +
         "</div></div>" +
         '<div class="box"><div class="thead">Các lần mua gói <small class="ok">· ' + buys.length + "</small></div>" + buyHtml + "</div>" +
@@ -5819,9 +5820,9 @@ var SEED_CHI = [];
     var sh = {};
     sh.info = [["app", "sun-movement"], ["v", 1], ["savedAt", new Date().toISOString()],
       ["ghi chú", "File sao lưu toàn bộ dữ liệu. Có thể mở xem bằng Excel. Nếu sửa tay, giữ nguyên tên sheet và thứ tự cột."]];
-    sh.members = [["STT", "TÊN HỘI VIÊN", "GIỚI TÍNH", "SĐT", "EMAIL", "NGÀY THAM GIA", "LOẠI GÓI", "NGÀY HẾT HẠN", "SỐ BUỔI (TỔNG)", "LIÊN LẠC CUỐI", "SỐ BUỔI CÒN", "NOTES", "ĐÃ TẬP", "ID"]];
+    sh.members = [["STT", "TÊN HỘI VIÊN", "GIỚI TÍNH", "SĐT", "EMAIL", "NGÀY THAM GIA", "LOẠI GÓI", "NGÀY HẾT HẠN", "SỐ BUỔI (TỔNG)", "LIÊN LẠC CUỐI", "SỐ BUỔI CÒN", "NOTES", "ĐÃ TẬP", "ID", "GIÁ RIÊNG"]];
     SHARED.members().forEach(function (m) {
-      sh.members.push([m.stt, m.name, m.gender, m.phone, m.email, m.joined, m.pack, m.expiry, m.total, m.contact, m.left, m.notes, m.used, m.id]);
+      sh.members.push([m.stt, m.name, m.gender, m.phone, m.email, m.joined, m.pack, m.expiry, m.total, m.contact, m.left, m.notes, m.used, m.id, m.soloPay || ""]);
     });
     sh.log = [["Ngày", "Giờ", "Tên hội viên", "Còn sau buổi", "Nguồn", "ID", "MID"]];
     SHARED.log().forEach(function (l) { sh.log.push([l.date, l.time, l.name, l.left, c(l.src), l.id, c(l.mid)]); });
@@ -5935,7 +5936,7 @@ var SEED_CHI = [];
     var sa = info.savedAt ? new Date(conv(info.savedAt)) : null;
     if (sa && !isNaN(sa)) b.savedAtStr = "ngày " + fmtDate(sa);
     b.members = (rows("HoiVien").length ? rows("HoiVien") : rows("KhachHang")).filter(function (r) { return S(r[1]); }).map(function (r, i) {
-      return { stt: N(r[0]) || i + 1, name: S(r[1]), gender: S(r[2]), phone: S(r[3]), email: S(r[4]), joined: S(r[5]), pack: S(r[6]), expiry: S(r[7]), total: N(r[8]), contact: S(r[9]), left: N(r[10]), notes: S(r[11]), used: N(r[12]), id: S(r[13]) || "m" + (i + 1) };
+      return { stt: N(r[0]) || i + 1, name: S(r[1]), gender: S(r[2]), phone: S(r[3]), email: S(r[4]), joined: S(r[5]), pack: S(r[6]), expiry: S(r[7]), total: N(r[8]), contact: S(r[9]), left: N(r[10]), notes: S(r[11]), used: N(r[12]), id: S(r[13]) || "m" + (i + 1), soloPay: N(r[14]) || undefined };
     });
     b.log = rows("LichSuBuoiTap").filter(function (r) { return S(r[2]); }).map(function (r, i) {
       return { date: S(r[0]), time: S(r[1]), name: S(r[2]), left: N(r[3]), src: S(r[4]), id: S(r[5]) || "l_bk" + i, mid: S(r[6]) || null };

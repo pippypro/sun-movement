@@ -55,6 +55,30 @@ html = re.sub(r"var COACHES = \[[^\]]*\];", lambda _: "var COACHES = [];", html)
 # TAM TAT o ban web: can chuyen quy tac nay vao du lieu truoc khi dung ban web de tinh tien day.
 assert len(re.findall(r"^var SOLO_EXC = \[.*\];$", html, flags=re.M)) == 1
 html = re.sub(r"^var SOLO_EXC = \[.*\];$", lambda _: "var SOLO_EXC = [];", html, flags=re.M)
+# Thay vao do: o "gia day rieng" (soloPay) trong ho so hoi vien, nen quy tac nam trong du lieu chu khong nam trong ma.
+a = html.index('    var ph = String((m && m.phone) || "").replace(/\\D/g, "");')
+b = html.index("  if (neo) {\n    if (n <= 2)")
+assert 0 < b - a < 600, b - a
+html = html[:a] + (
+    '    var nm = fold((m && m.name) || st.n || "");\n'
+    '    if (!m && nm && SHARED.members) {\n'
+    '      /* học viên nhập tay, chưa gắn hồ sơ: tìm theo tên, chỉ nhận khi đúng một hồ sơ có giá riêng trùng tên */\n'
+    '      var hit = SHARED.members().filter(function (x) { return x && +x.soloPay > 0 && fold(x.name) === nm; });\n'
+    '      if (hit.length === 1) m = hit[0];\n'
+    '    }\n'
+    '    var sp = m ? +m.soloPay || 0 : 0;\n'
+    '    if (sp > 0) return { pay: sp, key: "1 học viên (giá riêng)", price: sp };\n'
+    '  }\n') + html[b:]
+html = swap(html, 'dinp("Liên lạc cuối", "contact") +',
+            'dinp("Liên lạc cuối", "contact") + inp("Giá dạy riêng khi tập 1 mình (đ)", "soloPay", "để trống = theo thang chung") +')
+html = swap(html, 'o.notes = t(val("notes"));',
+            'o.notes = t(val("notes"));\n      var _sp = toNum(val("soloPay")); if (_sp > 0) o.soloPay = _sp; else delete o.soloPay;')
+html = swap(html, 'kv("Liên lạc cuối", m.contact) +',
+            'kv("Liên lạc cuối", m.contact) + (+m.soloPay > 0 ? kv("Giá dạy riêng (tập 1 mình)", money(+m.soloPay)) : "") +')
+# file sao luu Excel: them cot GIA RIENG o cuoi sheet HoiVien (file cu khong co cot nay van doc duoc)
+html = swap(html, '"NOTES", "ĐÃ TẬP", "ID"]];', '"NOTES", "ĐÃ TẬP", "ID", "GIÁ RIÊNG"]];')
+html = swap(html, "m.notes, m.used, m.id]);", 'm.notes, m.used, m.id, m.soloPay || ""]);')
+html = swap(html, 'id: S(r[13]) || "m" + (i + 1) };', 'id: S(r[13]) || "m" + (i + 1), soloPay: N(r[14]) || undefined };')
 # doan sua ten mot lan (chi can cho du lieu cu tren may da dung ban artifact) co ten that cua nhan vien
 a = html.index("/* Đổi tên 1 lần:")
 b = html.index("/* Chuyển sang dữ liệu thật (1 lần)")

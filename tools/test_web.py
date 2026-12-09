@@ -216,6 +216,25 @@ with sync_playwright() as pw:
     B.screenshot(path=os.path.join(shots, "web-app-may-tinh.png"))
     check("máy tính: có nút Đăng xuất ở thanh bên", B.locator("#acctBtn").is_visible() and OK_MAIL in (B.get_attribute("#acctBtn", "title") or ""), B.get_attribute("#acctBtn", "title"))
 
+    # ---- gia day rieng: dat trong ho so hoi vien, ap dung khi tap mot minh, dong bo len kho ----
+    pay = "SHARED.classPay([{ mid: '%s', n: 'x' }], '02/12/2026').pay"
+    check("giá riêng: chưa đặt thì theo thang chung", B.evaluate(pay % "tm2") == 70000, B.evaluate(pay % "tm2"))
+    B.click("tr[data-id='tm2'] button[data-act]"); B.wait_for_selector("#f_soloPay")
+    B.screenshot(path=os.path.join(shots, "web-gia-rieng.png"))
+    B.fill("#f_soloPay", "50000"); B.click("#fYes"); B.wait_for_timeout(300)
+    check("giá riêng: đặt 50.000 thì lớp một mình tính 50.000", B.evaluate(pay % "tm2") == 50000, B.evaluate(pay % "tm2"))
+    check("giá riêng: hội viên khác không đổi", B.evaluate(pay % "tm3") == 70000)
+    check("giá riêng: lớp từ 2 người trở lên theo thang chung", B.evaluate("SHARED.classPay([{ mid: 'tm2' }, { mid: 'tm3' }, { mid: 'tm1' }], '02/12/2026').pay") == 100000)
+    check("giá riêng: học viên nhập tay trùng tên cũng được nhận", B.evaluate("SHARED.classPay([{ n: 'hội viên thử 2' }], '02/12/2026').pay") == 50000)
+    B.evaluate("document.getElementById('btnSave').click()")
+    B.wait_for_function("document.getElementById('svStat').textContent.indexOf('Đã lưu') === 0", timeout=30000)
+    check("giá riêng: lưu lên kho cùng hồ sơ", recs("hv")["tm2"].get("soloPay") == 50000, recs("hv")["tm2"])
+    B.click("tr[data-id='tm2'] button[data-act]"); B.wait_for_selector("#f_soloPay")
+    B.fill("#f_soloPay", ""); B.click("#fYes"); B.wait_for_timeout(300)
+    check("giá riêng: xoá ô thì về thang chung", B.evaluate(pay % "tm2") == 70000)
+    B.click("tr[data-id='tm2'] button[data-act]"); B.wait_for_selector("#f_soloPay")
+    B.fill("#f_soloPay", "50000"); B.click("#fYes"); B.wait_for_timeout(300)
+
     # ---- B sua mot hoi vien: chi ghi phan thay doi, chi doc phan moi ----
     B.evaluate("""() => { const m = JSON.parse(localStorage.getItem('pt_members_v1')); m[0].name = 'Hội viên đã sửa'; localStorage.setItem('pt_members_v1', JSON.stringify(m));
       localStorage.setItem('pt_dirty_tags', JSON.stringify({ kh: 1 })); }""")
