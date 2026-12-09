@@ -1,0 +1,23 @@
+<style>
+/* Màn hình đăng nhập: che toàn bộ app cho tới khi tài khoản được quy tắc bảo mật cho vào. */
+.gate { position: fixed; inset: 0; z-index: 1000; background: var(--bg); color: var(--text); display: flex; align-items: center; justify-content: center; padding: 24px 16px calc(24px + env(safe-area-inset-bottom, 0px)); }
+.gate-box { width: 100%; max-width: 360px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; }
+.gate-logo { width: 220px; max-width: 70%; height: auto; margin-bottom: 4px; }
+.gate p { margin: 0; color: var(--muted); font-size: 17px; overflow-wrap: anywhere; }
+.gate .gate-msg { color: var(--warn); font-size: 14px; }
+.gate button { margin-top: 12px; display: inline-flex; align-items: center; gap: 10px; font-size: 15px; padding: 10px 20px; }
+.gate button svg { width: 18px; height: 18px; background: #fff; border-radius: 50%; padding: 2px; box-sizing: content-box; }
+.space-badge { position: fixed; z-index: 900; right: 12px; top: calc(8px + env(safe-area-inset-top, 0px)); background: var(--warn); color: #fff; font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 980px; pointer-events: none; }
+</style>
+<div class="gate" id="gate" data-state="loading">
+  <div class="gate-box">
+    __LOGO__
+    <p id="gateText">Đang mở.</p>
+    <p class="gate-msg" id="gateMsg" hidden role="alert"></p>
+    <button type="button" class="primary" id="gateIn" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.6 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.2 5.5-4.7 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.5 0 20.1 0 24s1 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.3 0 11.7-2.1 15.6-5.8l-7.7-6c-2.1 1.4-4.9 2.3-7.9 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.2C6.5 42.6 14.6 48 24 48z"/></svg>Đăng nhập bằng Google</button>
+    <button type="button" class="primary" id="gateCopy" hidden>Sao chép địa chỉ</button>
+    <button type="button" id="gateOut" hidden>Đổi tài khoản</button>
+    <button type="button" id="gateReload" hidden>Tải lại trang</button>
+  </div>
+</div>
+<div class="space-badge" id="spaceBadge" hidden>Khu thử</div>

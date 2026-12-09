@@ -1,0 +1,8 @@
+# Bản gốc tải từ artifact claude.ai: có nhúng dữ liệu thật (hội viên, số điện thoại, thu chi). Không bao giờ đưa lên git.
+artifact/
+# Quy tắc bảo mật chứa email người dùng: dán tay vào Firebase console.
+web/firestore.rules
+# File sao lưu, ảnh chụp khi chạy thử
+*.xlsx
+shots/
+__pycache__/
