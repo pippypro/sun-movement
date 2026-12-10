@@ -79,6 +79,18 @@ html = swap(html, 'kv("Liên lạc cuối", m.contact) +',
 html = swap(html, '"NOTES", "ĐÃ TẬP", "ID"]];', '"NOTES", "ĐÃ TẬP", "ID", "GIÁ RIÊNG"]];')
 html = swap(html, "m.notes, m.used, m.id]);", 'm.notes, m.used, m.id, m.soloPay || ""]);')
 html = swap(html, 'id: S(r[13]) || "m" + (i + 1) };', 'id: S(r[13]) || "m" + (i + 1), soloPay: N(r[14]) || undefined };')
+# bao cao ngay: ma goc tai bao cao roi tai luon file sao luu trong cung mot lan cham.
+# iOS chi nhan mot luot tai cho moi lan cham nen mat file bao cao -> tren dien thoai hien nut de cham lan hai.
+html = swap(html, 'if (SHARED.doBackup) SHARED.doBackup(); })',
+            'if (SHARED.doBackup) {\n'
+            '            var _ua = navigator.userAgent || "";\n'
+            '            if (/iPhone|iPad|iPod|Android/i.test(_ua) || (/Mac/.test(navigator.platform || "") && navigator.maxTouchPoints > 1)) {\n'
+            '              var _o = $("okB"); _o.textContent = "Đã lưu báo cáo. Chạm để tải thêm file sao lưu: ";\n'
+            '              var _b = document.createElement("button"); _b.className = "sm primary"; _b.id = "bcBak"; _b.textContent = "⬇ Tải file sao lưu";\n'
+            '              _b.onclick = function () { _o.textContent = "Đã lưu báo cáo + đang tải file sao lưu"; SHARED.doBackup(); };\n'
+            '              _o.appendChild(_b);\n'
+            '            } else SHARED.doBackup();\n'
+            '          } })')
 # doan sua ten mot lan (chi can cho du lieu cu tren may da dung ban artifact) co ten that cua nhan vien
 a = html.index("/* Đổi tên 1 lần:")
 b = html.index("/* Chuyển sang dữ liệu thật (1 lần)")

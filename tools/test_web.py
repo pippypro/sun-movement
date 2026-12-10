@@ -108,8 +108,8 @@ def check(label, cond, detail=""):
     out.flush()
 
 
-def new_device(b, vp, scheme):
-    ctx = b.new_context(viewport=vp, color_scheme=scheme, device_scale_factor=2)
+def new_device(b, vp, scheme, ua=None):
+    ctx = b.new_context(viewport=vp, color_scheme=scheme, device_scale_factor=2, user_agent=ua)
     ctx.add_init_script(INIT)
     ctx.expose_function("__cloud", cloud_call)
 
@@ -290,6 +290,28 @@ with sync_playwright() as pw:
     check("khu thử: ghi vào spaces/test", "spaces/test/hv/kt1" in cloud and "spaces/test/app/meta" in cloud, [p for p in cloud if p.startswith("spaces/test/")][:5])
     check("khu thử: không đổi gì ở khu main", all(json.dumps(cloud[p], sort_keys=True) == v for p, v in before_main.items()) and not any(p.startswith("spaces/main/hv/kt") for p in cloud))
     check("khu thử: dữ liệu thật trên máy còn nguyên", ls(B, "pt_members_v1") == main_local)
+
+    # ---- bao cao ngay: PC tai ca hai file, dien thoai tai bao cao roi hien nut tai sao luu ----
+    B.goto(URL); wait_open(B); B.wait_for_timeout(600)
+    dlB = []
+    B.on("download", lambda d: dlB.append(d.suggested_filename))
+    B.evaluate("document.getElementById('bcPrint').click()")
+    B.wait_for_timeout(2500)
+    check("báo cáo ngày (PC): tải cả báo cáo và file sao lưu", len(dlB) == 2 and dlB[0].startswith("bao-cao-ngay-") and dlB[1].endswith(".xlsx"), dlB)
+    P = new_device(b, {"width": 390, "height": 844}, "light",
+                   ua="Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1")
+    P.goto(URL); sign_in(P); wait_open(P); P.wait_for_timeout(1500)
+    dlP = []
+    P.on("download", lambda d: dlP.append(d.suggested_filename))
+    P.evaluate("document.getElementById('bcPrint').click()")
+    P.wait_for_timeout(2500)
+    check("báo cáo ngày (điện thoại): lần chạm đầu chỉ tải báo cáo", len(dlP) == 1 and dlP[0].startswith("bao-cao-ngay-"), dlP)
+    check("báo cáo ngày (điện thoại): hiện nút tải file sao lưu", P.locator("#bcBak").count() == 1)
+    if P.locator("#bcBak").count():
+        P.evaluate("document.getElementById('bcBak').click()")
+        P.wait_for_timeout(2500)
+    check("báo cáo ngày (điện thoại): chạm nút thì tải file sao lưu", len(dlP) == 2 and dlP[1].endswith(".xlsx"), dlP)
+    P.context.close()
 
     # ---- dang xuat ----
     B.goto(URL); wait_open(B)

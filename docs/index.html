@@ -3444,7 +3444,15 @@ var SEED_ITEMS = [];
     claude.use("downloads").then(function (dl) {
       if (!dl) { $("okB").textContent = "Kh\u00f4ng t\u1ea3i \u0111\u01b0\u1ee3c \u1edf ch\u1ebf \u0111\u1ed9 n\u00e0y"; return; }
       dl.save({ filename: "bao-cao-ngay-" + d.replace(/\//g, "-") + ".html", data: doc })
-        .then(function () { $("okB").textContent = "\u0110\u00e3 l\u01b0u b\u00e1o c\u00e1o + \u0111ang t\u1ea3i k\u00e8m file sao l\u01b0u"; if (SHARED.doBackup) SHARED.doBackup(); })
+        .then(function () { $("okB").textContent = "\u0110\u00e3 l\u01b0u b\u00e1o c\u00e1o + \u0111ang t\u1ea3i k\u00e8m file sao l\u01b0u"; if (SHARED.doBackup) {
+            var _ua = navigator.userAgent || "";
+            if (/iPhone|iPad|iPod|Android/i.test(_ua) || (/Mac/.test(navigator.platform || "") && navigator.maxTouchPoints > 1)) {
+              var _o = $("okB"); _o.textContent = "Đã lưu báo cáo. Chạm để tải thêm file sao lưu: ";
+              var _b = document.createElement("button"); _b.className = "sm primary"; _b.id = "bcBak"; _b.textContent = "⬇ Tải file sao lưu";
+              _b.onclick = function () { _o.textContent = "Đã lưu báo cáo + đang tải file sao lưu"; SHARED.doBackup(); };
+              _o.appendChild(_b);
+            } else SHARED.doBackup();
+          } })
         .catch(function (e) { if (e && e.code !== "declined") $("okB").textContent = "Kh\u00f4ng l\u01b0u \u0111\u01b0\u1ee3c"; });
     });
   });
