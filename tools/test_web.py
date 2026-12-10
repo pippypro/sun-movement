@@ -98,7 +98,7 @@ export function writeBatch(){ const ops = []; return { set(r, d){ ops.push([r.pa
 """
 STUBS = {"firebase-app.js": APP_JS, "firebase-auth.js": AUTH_JS, "firebase-firestore.js": FS_JS}
 out = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
-errors, fails = [], []
+errors, fails, missing = [], [], []
 
 
 def check(label, cond, detail=""):
@@ -115,8 +115,16 @@ def new_device(b, vp, scheme):
 
     def handle(route):
         u = route.request.url
-        if u.startswith(URL):
+        if u.split("?")[0] == URL:
             route.fulfill(status=200, content_type="text/html; charset=utf-8", body=page_html)
+        elif u.startswith(URL):
+            # icon, manifest: lay tu thu muc docs
+            p = os.path.join(root, "docs", os.path.basename(u.split("?")[0]))
+            if os.path.isfile(p):
+                route.fulfill(status=200, path=p)
+            else:
+                missing.append(u)
+                route.fulfill(status=404, body="")
         elif "gstatic.com/firebasejs/" in u:
             route.fulfill(status=200, content_type="application/javascript", headers={"Access-Control-Allow-Origin": "*"}, body=STUBS[u.rsplit("/", 1)[1]])
         else:
@@ -289,6 +297,8 @@ with sync_playwright() as pw:
     B.wait_for_selector("#gateIn:visible")
     check("đăng xuất: quay về màn hình đăng nhập", B.locator("#gate").is_visible())
     B.screenshot(path=os.path.join(shots, "web-dang-nhap-pc.png"))
+    links = B.evaluate("Array.from(document.querySelectorAll('link[rel~=icon], link[rel=apple-touch-icon], link[rel=manifest]')).map(l => l.getAttribute('href'))")
+    check("icon: trang khai báo đủ icon và manifest, file đều có trong docs", len(links) == 4 and all(os.path.isfile(os.path.join(root, "docs", h)) for h in links) and not missing, [links, missing])
     b.close()
 
 out.write("\n%d lỗi trong trang:\n" % len(errors))

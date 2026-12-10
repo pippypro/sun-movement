@@ -104,7 +104,11 @@ gate = read("web", "gate.html").replace("__LOGO__", logo)
 
 html = swap(html, '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
             '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
-            '<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">')
+            '<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">\n'
+            # icon tren tab trinh duyet va tren man hinh chinh dien thoai (cac file do tools/make_icons.py ve ra)
+            '<link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">\n'
+            '<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">\n'
+            '<meta name="apple-mobile-web-app-title" content="Sun Movement">')
 html = swap(html, "<body>\n", "<body>\n<script>\n" + prelude + "</script>\n" + gate)
 # nut dang xuat nam cuoi cum nut o chan thanh ben
 signout = ('<button id="acctBtn" type="button" title="Đăng xuất"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
