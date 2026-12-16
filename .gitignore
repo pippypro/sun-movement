@@ -6,3 +6,5 @@ web/firestore.rules
 *.xlsx
 shots/
 __pycache__/
+de-xuat/
+.taste-skill/

@@ -11,10 +11,13 @@ from playwright.sync_api import sync_playwright
 
 root, shots = sys.argv[1], sys.argv[2]
 os.makedirs(shots, exist_ok=True)
-with io.open(os.path.join(root, "docs", "index.html"), encoding="utf-8") as f:
+TEST = len(sys.argv) > 3 and sys.argv[3] == "--test"   # thu ban docs/test/ (giao dien moi, khu du lieu "test")
+with io.open(os.path.join(root, "docs", "test", "index.html") if TEST else os.path.join(root, "docs", "index.html"), encoding="utf-8") as f:
     page_html = f.read()
 
 URL = "https://pippypro.github.io/sun-movement/"
+if TEST:
+    URL += "test/"
 OK_MAIL, BAD_MAIL = "duoc-phep@example.com", "nguoi-la@example.com"
 
 # ---------------- kho gia lap (phia Python) ----------------

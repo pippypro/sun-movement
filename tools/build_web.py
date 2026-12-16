@@ -12,6 +12,9 @@ Chay:  python -I tools\\build_web.py <thu muc sunmovement>
 import sys, os, io, json, re
 
 root = sys.argv[1]
+# --test: dung ban thu giao dien moi vao docs/test/ (nguon artifact/index.v2.html), LUON dung khu du lieu "test",
+# khong dung toi docs/index.html (ban chinh dang dung).
+TEST = len(sys.argv) > 2 and sys.argv[2] == "--test"
 FBV = "13.4.0"
 
 
@@ -25,7 +28,7 @@ def swap(s, old, new):
     return s.replace(old, new)
 
 
-src = read("artifact", "index.html").replace("\r\n", "\n")
+src = read("artifact", "index.v2.html" if TEST else "index.html").replace("\r\n", "\n")
 
 # ---- 1. bo du lieu that ----
 private = set()  # ten, so dien thoai, email lay tu du lieu nhung san: dung de kiem tra lai o cuoi
@@ -109,6 +112,11 @@ html = swap(html, "/* Chạy ngoài claude.ai (bản offline): tải file bằng
             "/* Bản web: tải file bằng trình duyệt, kho đồng bộ là Firestore (web/adapter.js) */")
 
 prelude = read("web", "prelude.js")
+if TEST:
+    # ban thu khong bao gio doc/ghi khu "main": ep khu du lieu la "test" bat ke dia chi
+    a_ = "space: q === 'test' ? 'test' : 'main'"
+    assert prelude.count(a_) == 1
+    prelude = prelude.replace(a_, "space: 'test'")
 adapter = read("web", "adapter.js").replace("__FBV__", FBV).replace("__FBCONFIG__", json.dumps(json.loads(read("web", "firebase-config.json"))))
 assert "</script" not in prelude + adapter
 logo = re.search(r'<svg class="logo".*?</svg>', html, flags=re.S).group(0).replace('class="logo"', 'class="gate-logo"')
@@ -121,6 +129,13 @@ html = swap(html, '<meta name="viewport" content="width=device-width, initial-sc
             '<link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">\n'
             '<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">\n'
             '<meta name="apple-mobile-web-app-title" content="Sun Movement">')
+if TEST:
+    # icon nam o thu muc cha; khong khai manifest de ban thu khong bi cai thanh app tren man hinh chinh
+    for f_ in ("icon.svg", "icon-192.png", "apple-touch-icon.png"):
+        html = swap(html, 'href="%s"' % f_, 'href="../%s"' % f_)
+    html = swap(html, '<link rel="manifest" href="manifest.webmanifest">', "")
+    assert html.index("<title>") < html.index("</head>")
+    html = html.replace("<title>", "<title>[BẢN THỬ] ", 1)
 html = swap(html, "<body>\n", "<body>\n<script>\n" + prelude + "</script>\n" + gate)
 # nut dang xuat nam cuoi cum nut o chan thanh ben
 signout = ('<button id="acctBtn" type="button" title="Đăng xuất"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
@@ -141,8 +156,11 @@ mails = [x for x in re.findall(r"[\w.+-]+@[\w-]+\.[a-z]{2,}", html) if not x.end
 assert not mails, mails[:10]
 assert "localStorage" in prelude and html.count("localStorage") == prelude.count("localStorage")
 
-os.makedirs(os.path.join(root, "docs"), exist_ok=True)
-out = os.path.join(root, "docs", "index.html")
+if TEST:
+    assert "'main'" not in prelude and "spaces/main" not in html
+outdir = os.path.join(root, "docs", "test") if TEST else os.path.join(root, "docs")
+os.makedirs(outdir, exist_ok=True)
+out = os.path.join(outdir, "index.html")
 with io.open(out, "w", encoding="utf-8", newline="\n") as f:
     f.write(html)
 print(out, os.path.getsize(out), "bytes;", len(private), "muc du lieu rieng da kiem tra, localStorage ->", n_ls, "cho")

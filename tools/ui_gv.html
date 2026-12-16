@@ -1,0 +1,62 @@
+  <section id="tab-gv" hidden>
+    <div class="gvtop"><h1>Tổng quan</h1><span class="spacer"></span>
+      <div id="gvSeg" role="group" aria-label="Khoảng thời gian">
+        <button type="button" data-p="w" aria-pressed="false">Tuần này</button>
+        <button type="button" data-p="m" aria-pressed="true">Tháng này</button>
+        <button type="button" data-p="30" aria-pressed="false">30 ngày</button>
+        <button type="button" data-p="c" aria-pressed="false">Tùy chọn</button>
+      </div>
+      <button id="gvHtml" type="button" class="gpill"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h7l4 4V19a1.5 1.5 0 01-1.5 1.5h-9.5A1.5 1.5 0 015.5 19V5A1.5 1.5 0 017 3.5zM14 3.5v4h4M9 13h6M9 16.5h6"/></svg>Báo cáo</button>
+    </div>
+    <select id="gvRange" hidden aria-hidden="true" tabindex="-1">
+      <option value="w">Tuần này</option>
+      <option value="pw">Tuần trước</option>
+      <option value="m" selected>Tháng này</option>
+      <option value="pm">Tháng trước</option>
+      <option value="30">30 ngày qua</option>
+      <option value="c">Tùy chọn</option>
+    </select>
+    <div class="gvdates" id="gvDates" hidden><input type="date" id="gvFrom" aria-label="Từ ngày"><span class="ok">đến</span><input type="date" id="gvTo" aria-label="Đến ngày"></div>
+    <div class="ok" id="okG" role="status"></div>
+    {BAK}
+    <div class="kpis" id="gvKpi"></div>
+    <div class="ok gvmtd" id="gvMTDWrap" hidden><span id="gvMTDL"></span>: <b id="gvMTD"></b></div>
+    <div class="gvgrid">
+      <div class="box" id="gvCare">
+        <div class="bh"><h2>Cần liên hệ</h2><span class="n" id="gvCareMeta"></span><button type="button" class="blink" id="gvCareAll">Tất cả</button></div>
+        <div class="lrows" id="gvCareB"></div>
+      </div>
+      <div class="box" id="gvDebt">
+        <div class="bh"><h2>Công nợ chưa thu</h2><span class="n" id="gvDebtMeta"></span><span class="big" id="gvDebtTot"></span></div>
+        <div class="lrows" id="gvDebtB"></div>
+        <div class="sum" id="gvStrip"></div>
+      </div>
+      <div class="box">
+        <div class="bh"><h2>Doanh thu</h2><span class="n">theo ngày</span><span class="big" id="gvRevTot"></span></div>
+        <div class="lg" id="gvRevLg"></div>
+        <div class="gchart" id="gvChart"></div>
+        <div class="sum" id="gvRevSum"></div>
+      </div>
+      <div class="box">
+        <div class="bh"><h2>Lượt tập</h2><span class="n">theo ngày</span><span class="big" id="gvAttBig"></span></div>
+        <div class="lg" id="gvAttMeta"></div>
+        <div class="gchart" id="gvAtt"></div>
+        <div class="sum" id="gvAttSum"></div>
+      </div>
+    </div>
+    <div class="gvfolds">
+    <div class="box fold closed" id="gvStaffBox">
+      <div class="thead">Giờ công <small class="ok" id="gvStaffSum"></small></div>
+      <div class="scroll"><table><thead><tr>
+        <th>Nhân viên</th><th class="num">Ngày công</th><th class="num">Tổng giờ</th>
+      </tr></thead><tbody id="gvStaff"></tbody></table></div>
+    </div>
+    <div class="box fold closed" id="gvCommBox">
+      <div class="thead">Hoa hồng sale <small class="ok" id="gvCommSum"></small></div>
+      <div class="foldnote">Tính trọn theo tháng lịch chạm khoảng đang xem. Từ 11/2026: hoa hồng = 10% số tiền đã thu của gói tập và hàng (supplements, quần áo), không phân nguồn, không áp bậc; đồ uống không tính. Các tháng trước 11/2026 giữ cách tính cũ.</div>
+      <div class="scroll"><table><thead><tr>
+        <th>Người sale</th><th class="num">Gói tập (thành tiền)</th><th class="num">HH gói</th><th class="num">Hàng (thành tiền)</th><th class="num">HH hàng</th><th class="num">Tổng hoa hồng</th>
+      </tr></thead><tbody id="gvComm"></tbody></table></div>
+    </div>
+    </div>
+  </section>
