@@ -387,6 +387,13 @@ main #tab-kh #khList button.go{border:0;background:none;box-shadow:none}
 @media (max-width:899px){
   #tab-hd .hdhead{flex-wrap:nowrap;gap:6px}
   #tab-hd .hdhead h1{white-space:nowrap;margin-right:0}
-  #tab-hd .hdhead #bcPrint{display:inline-flex!important;align-items:center;flex:none;order:0;white-space:nowrap;padding-left:11px;padding-right:11px}
+  #tab-hd .hdhead #bcPrint{display:inline-flex!important;flex:none;order:0}
   #tab-hd .hdhead #impBtn{flex:none;white-space:nowrap;padding-left:11px;padding-right:11px}
 }
+
+/* Nút báo cáo ở Hoạt động: cùng kiểu nút "Báo cáo" ở Tổng quan */
+main #tab-hd #bcPrint.gpill{display:inline-flex;align-items:center;gap:6px;height:40px;min-height:40px;padding:0 14px;border-radius:8px;background:var(--surface);border:1px solid var(--hline);box-shadow:none;font-weight:500;color:var(--text);white-space:nowrap}
+main #tab-hd #bcPrint.gpill .ic{width:18px;height:18px;flex:none}
+@media (hover:hover){main #tab-hd #bcPrint.gpill:hover{background:var(--soft);border-color:var(--ink2);transform:translateY(-1px)}}
+@media (max-width:899px){main #tab-hd #bcPrint.gpill{height:44px;padding:0 12px}}
+@media (min-width:900px){main #tab-hd .hdhead #impBtn{height:40px;min-height:40px;border-radius:8px}}

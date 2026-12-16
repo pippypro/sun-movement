@@ -1284,7 +1284,14 @@ swap("/* Mở tab dùng gần nhất */", """/* Nhân viên: hiện khoảng ng�
 
 # ---- Hoạt động trên điện thoại (người dùng yêu cầu 2026-12-16): nút tạo báo cáo hiện sẵn, bỏ nút ⋯ và hàng chip nhảy mục
 swap('      <button id="hdMore" type="button" class="phonly" aria-expanded="false" aria-label="Thao tác khác: tạo báo cáo hoạt động" title="Tạo báo cáo hoạt động">⋯</button>\n', '')
-swap('<button id="bcPrint" type="button">Tạo báo cáo hoạt động</button>', '<button id="bcPrint" type="button">Tạo báo cáo<span class="lbd"> hoạt động</span></button>')
+# ---- Nút báo cáo ở Hoạt động: cùng kiểu với nút "Báo cáo" ở Tổng quan (người dùng yêu cầu 2026-12-16)
+IC_DOC_RPT = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h7l4 4V19a1.5 1.5 0 01-1.5 1.5h-9.5A1.5 1.5 0 015.5 19V5A1.5 1.5 0 017 3.5zM14 3.5v4h4M9 13h6M9 16.5h6"/></svg>'
+swap('<button id="bcPrint" type="button">Tạo báo cáo hoạt động</button>', '<button id="bcPrint" type="button" class="gpill" title="Tạo báo cáo hoạt động" aria-label="Tạo báo cáo hoạt động">' + IC_DOC_RPT + 'Báo cáo</button>')
+# Tính lương tháng: tên nút ngắn gọn (người dùng yêu cầu 2026-12-16)
+swap('Bảng lương tổng hợp</button>\n', 'Bảng lương</button>\n')
+swap('Xuất tất cả phiếu lương</button>\n', 'Phiếu lương</button>\n')
+swap('<button id="paySum">', '<button id="paySum" title="Tải bảng lương tổng hợp">')
+swap('<button id="payAll" class="primary">', '<button id="payAll" class="primary" title="Xuất tất cả phiếu lương">')
 between('      <nav class="hdjump" aria-label="Nhảy tới mục">\n', '    </div>\n    <button type="button" class="hdcare" id="hdCare"', '')
 
 # ---- Báo cáo xuất ra: dựng lại theo bản mẫu đã duyệt (de-xuat/bao-cao), nền sáng
