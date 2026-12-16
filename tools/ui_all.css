@@ -329,3 +329,14 @@ main .pghead button[hidden]{display:none}
   .statc .v{font-size:19px}
   #tq.qbig,#cq.qbig,#wq.qbig{height:44px;max-width:none}
 }
+
+/* Thẻ số liệu: bỏ ô biểu tượng ở mọi nơi */
+#tab-gv .kpi .sq{display:none}
+/* Hoạt động: khối Lớp học là một thẻ như các khối khác, từng lớp là ô nền xám bên trong */
+#tab-hd .clsbox{background:var(--surface);box-shadow:var(--shadow);overflow:hidden}
+#tab-hd .clsbox>.thead{padding:14px 16px 10px}
+#tab-hd .clsbox .clsgrid{padding:0 16px 16px}
+#tab-hd .clsbox .clscard{background:var(--soft);box-shadow:none}
+#tab-hd .clsbox .clscard.has{box-shadow:inset 0 0 0 1px var(--accent)}
+#tab-hd .clsbox .clsempty{background:none;box-shadow:none;padding:10px 0 4px;text-align:left}
+#tfltChips{margin-top:0}

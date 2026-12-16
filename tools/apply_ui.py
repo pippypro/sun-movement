@@ -947,6 +947,45 @@ swap("/* Mở tab dùng gần nhất */", """/* Thu – Chi: nút thêm nằm tr
 
 /* Mở tab dùng gần nhất */""")
 
+# ---- Thu – Chi: lọc khoản thu bằng chip như Hội viên, Kho hàng (ô chọn cũ giữ lại, ẩn đi)
+swap('        <select id="tflt">\n', '        <select id="tflt" hidden>\n')
+swap("/* Mở tab dùng gần nhất */", """/* Thu – Chi: chip lọc khoản thu */
+(function () {
+  var sel = document.getElementById("tflt"); if (!sel) return;
+  var tb = sel.closest(".tb"); if (!tb) return;
+  var c = document.createElement("div"); c.className = "chips"; c.id = "tfltChips";
+  c.innerHTML = '<button type="button" data-f="all" class="on">Tất cả</button><button type="button" data-f="debt">Còn nợ</button>';
+  tb.parentNode.insertBefore(c, tb.nextSibling);
+  c.addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-f]"); if (!b) return;
+    sel.value = b.dataset.f;
+    c.querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x === b); });
+    sel.dispatchEvent(new Event("change"));
+  });
+})();
+
+/* Mở tab dùng gần nhất */""")
+
+# ---- Kho hàng: phân trang như Hội viên
+swap('    <div class="meta" id="wMeta"></div>\n',
+     '    <div class="pager">\n      <button id="wPrev" class="sm">‹ Trước</button>\n      <span id="wInfo"></span>\n      <button id="wNext" class="sm">Sau ›</button>\n'
+     '      <span class="spacer"></span>\n      <label class="ok" for="wSize">Số dòng / trang</label>\n'
+     '      <select id="wSize" aria-label="Số dòng mỗi trang"><option>20</option><option>50</option><option>100</option><option value="0">Tất cả</option></select>\n    </div>\n'
+     '    <div class="meta" id="wMeta"></div>\n')
+swap('    var html = "";\n    list.forEach(function (i) {\n      var tag = !tracked(i)',
+     '    var html = "";\n    var wSz = renderK.size || 20, wPages = Math.max(1, Math.ceil(list.length / wSz));\n'
+     '    renderK.page = Math.min(Math.max(1, renderK.page || 1), wPages);\n'
+     '    $("wInfo").textContent = "Trang " + renderK.page + " / " + wPages;\n'
+     '    $("wPrev").disabled = renderK.page <= 1; $("wNext").disabled = renderK.page >= wPages;\n'
+     '    list.slice((renderK.page - 1) * wSz, renderK.page * wSz).forEach(function (i) {\n      var tag = !tracked(i)')
+swap('  $("wq").addEventListener("input", renderK);\n  $("wcat").addEventListener("change", renderK);\n  $("wst").addEventListener("change", renderK);\n',
+     '  $("wq").addEventListener("input", function () { renderK.page = 1; renderK(); });\n'
+     '  $("wcat").addEventListener("change", function () { renderK.page = 1; renderK(); });\n'
+     '  $("wst").addEventListener("change", function () { renderK.page = 1; renderK(); });\n'
+     '  $("wPrev").addEventListener("click", function () { renderK.page = (renderK.page || 1) - 1; renderK(); });\n'
+     '  $("wNext").addEventListener("click", function () { renderK.page = (renderK.page || 1) + 1; renderK(); });\n'
+     '  $("wSize").addEventListener("change", function () { renderK.size = +this.value || Infinity; renderK.page = 1; renderK(); });\n')
+
 # ---- Báo cáo xuất ra: dựng lại theo bản mẫu đã duyệt (de-xuat/bao-cao), nền sáng
 import re as _re
 _css = (ROOT / "tools" / "ui_rpt.css").read_text(encoding="utf-8")
