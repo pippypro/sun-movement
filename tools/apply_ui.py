@@ -1292,6 +1292,8 @@ swap('Bảng lương tổng hợp</button>\n', 'Bảng lương</button>\n')
 swap('Xuất tất cả phiếu lương</button>\n', 'Phiếu lương</button>\n')
 swap('<button id="paySum">', '<button id="paySum" title="Tải bảng lương tổng hợp">')
 swap('<button id="payAll" class="primary">', '<button id="payAll" class="primary" title="Xuất tất cả phiếu lương">')
+# Điện thoại: hai nút lương luôn nằm cùng một dòng, dưới ô chọn tháng
+swap('<span class="spacer"></span>\n      <button id="paySum"', '<span class="spacer paybrk"></span>\n      <button id="paySum"')
 between('      <nav class="hdjump" aria-label="Nhảy tới mục">\n', '    </div>\n    <button type="button" class="hdcare" id="hdCare"', '')
 
 # ---- Báo cáo xuất ra: dựng lại theo bản mẫu đã duyệt (de-xuat/bao-cao), nền sáng

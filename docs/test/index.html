@@ -1288,6 +1288,12 @@ main #tab-hd #bcPrint.gpill .ic{width:18px;height:18px;flex:none}
 @media (hover:hover){main #tab-hd #bcPrint.gpill:hover{background:var(--soft);border-color:var(--ink2);transform:translateY(-1px)}}
 @media (max-width:899px){main #tab-hd #bcPrint.gpill{height:44px;padding:0 12px}}
 @media (min-width:900px){main #tab-hd .hdhead #impBtn{height:40px;min-height:40px;border-radius:8px}}
+
+/* Tính lương tháng trên điện thoại: hai nút luôn cùng một dòng, chia đôi bề ngang */
+@media (max-width:899px){
+  #tab-nv .tb .paybrk{flex:0 0 100%;height:0}
+  #tab-nv .tb #paySum,#tab-nv .tb #payAll{flex:1 1 0;min-width:0;white-space:nowrap;justify-content:center;text-align:center}
+}
 </style>
 </head>
 <body>
@@ -1473,7 +1479,7 @@ main #tab-hd #bcPrint.gpill .ic{width:18px;height:18px;flex:none}
     <p class="sub">Lương = lương cố định hoặc lương giờ × giờ công, cộng tiền dạy và hoa hồng. Hoa hồng từ 11/2026 = 10% số tiền đã thu của gói tập và hàng.</p>
     <div class="tb">
       <input type="month" id="payM">
-      <span class="spacer"></span>
+      <span class="spacer paybrk"></span>
       <button id="paySum" title="Tải bảng lương tổng hợp"><svg class="pi" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Bảng lương</button>
       <button id="payAll" class="primary" title="Xuất tất cả phiếu lương"><svg class="pi" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Phiếu lương</button>
     </div>
