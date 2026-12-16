@@ -631,6 +631,10 @@ swap('<input type="search" id="cq" placeholder="Tìm khoản chi, người chi">
 
 swap('.clscard.has{box-shadow:var(--shadow),inset 3px 0 0 var(--accent)}', '.clscard.has{box-shadow:var(--shadow),inset 0 0 0 1px var(--accent)}')
 
+# Khôi phục từ file sao lưu: ngày chỉ có đúng các lớp ghi trong file, không dựng sẵn toàn bộ lịch lớp (lớp trống)
+swap('if (!reports[d]) reports[d] = { classes: SHARED.classNames.map(function (n) { return { name: n, coach: "", students: [] }; }), pts: [], free: [] };',
+     'if (!reports[d]) reports[d] = { classes: [], pts: [], free: [] };')
+
 # ---------------------------------------------------------------- Hội viên
 swap('    <h1>Hội viên</h1>\n    <p class="sub">Bấm vào một hội viên để xem hồ sơ, lịch sử tập và các lần mua gói.</p>\n',
      '    <div class="khhead">\n      <h1>Hội viên</h1>\n      <span class="spacer"></span>\n'

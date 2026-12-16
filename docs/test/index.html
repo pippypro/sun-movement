@@ -6714,7 +6714,7 @@ var SEED_CHI = [];
     var reports = {};
     function dayRep(d) {
       if (!reports[d] && SHARED.dayRep) SHARED.dayRep(d);
-      if (!reports[d]) reports[d] = { classes: SHARED.classNames.map(function (n) { return { name: n, coach: "", students: [] }; }), pts: [], free: [] };
+      if (!reports[d]) reports[d] = { classes: [], pts: [], free: [] };
       return reports[d];
     }
     function cls(d, name) {
