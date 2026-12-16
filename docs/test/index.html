@@ -1191,6 +1191,35 @@ main #tab-nv #nvSeg button[aria-pressed="true"]{background:var(--text);color:var
   main #tab-nv #nvSeg button{flex:1;padding:0 4px;min-height:44px!important;overflow:hidden;text-overflow:ellipsis}
   #tab-nv .nvdates{justify-content:stretch}#tab-nv .nvdates input{flex:1;min-width:0}
 }
+
+/* ---- Đồng bộ giữa các tab ---- */
+/* Hàng tiêu đề: tên tab bên trái, nút chính bên phải (Lịch sử, Thu – Chi, Kho hàng giống Tổng quan, Hội viên, Nhân viên) */
+main .pghead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 16px;min-height:40px}
+main .pghead h1{margin:0;font-size:24px}
+main .pghead .pgacts{display:inline-flex;gap:8px;flex-wrap:wrap}
+main .pghead button[hidden]{display:none}
+#tab-gv .gvtop,#tab-nv .nvtop,#tab-hd .hdhead,#tab-kh .khhead{min-height:40px}
+/* Ô chọn tháng: cùng một kiểu ô xám ở Lịch sử, Thu – Chi và bảng lương */
+.daynav .monthlb,.mstep .mlab{display:inline-flex;align-items:center;justify-content:center;min-height:36px;min-width:0;padding:0 12px;border-radius:8px;background:var(--soft2);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+/* Thẻ số của Lịch sử, Thu – Chi: chữ và khoảng cách như thẻ số Tổng quan */
+.statc{padding:14px 16px 12px}
+.statc .l{color:var(--ink2);font-weight:500}
+.statc .v{font-size:24px;font-weight:650;letter-spacing:-.03em;line-height:1.15;margin-top:6px}
+/* Ô tìm kiếm: cùng nền xám, cùng kính lúp */
+#tq.qbig,#cq.qbig{flex:1 1 260px;max-width:520px;height:40px;padding-left:34px!important;background-color:var(--soft2);
+  background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%238e8e93" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>')!important;
+  background-repeat:no-repeat!important;background-position:11px 50%!important;background-size:16px!important}
+#wq.qbig{height:40px;background-color:var(--soft2)}
+@media (max-width:899px){
+  main .pghead{gap:10px;margin:4px 0 12px}
+  main .pghead h1{font-size:22px;flex:1;white-space:nowrap}
+  main .pghead .pgacts{gap:6px;flex-wrap:nowrap}
+  main .pghead .pgacts button{padding-left:10px;padding-right:10px;white-space:nowrap}
+  main .pghead .spacer{display:none}
+  .statc{padding:12px 14px 10px}
+  .statc .v{font-size:19px}
+  #tq.qbig,#cq.qbig,#wq.qbig{height:44px;max-width:none}
+}
 </style>
 </head>
 <body>
@@ -1460,8 +1489,7 @@ main #tab-nv #nvSeg button[aria-pressed="true"]{background:var(--text);color:var
 
   <!-- ===== TAB KHO HÀNG ===== -->
   <section id="tab-wh" hidden>
-    <h1>Kho hàng</h1>
-    <p class="sub">Sản phẩm, gói tập và tồn kho. Tồn kho tự trừ khi bán hàng.</p>
+    <div class="pghead"><h1>Kho hàng</h1><span class="spacer"></span><button id="addW" class="primary">+ Thêm sản phẩm</button></div>
     <div class="note" id="storeWarn2" hidden>Trình duyệt này không cho lưu dữ liệu. Hãy dùng nút "Sao lưu" để giữ lại thay đổi.</div>
     <div class="tb">
       <input type="search" id="wq" class="qbig" placeholder="Tìm sản phẩm…" aria-label="Tìm sản phẩm" autocomplete="off">
@@ -1472,8 +1500,6 @@ main #tab-nv #nvSeg button[aria-pressed="true"]{background:var(--text);color:var
         <option value="out">Hết hàng</option>
         <option value="neg">Âm kho</option>
       </select>
-      <span class="spacer"></span>
-      <button id="addW" class="primary">+ Thêm sản phẩm</button>
     </div>
     <div class="chips" id="wstChips">
       <button type="button" data-f="all" class="on">Tất cả</button>
@@ -1553,8 +1579,7 @@ main #tab-nv #nvSeg button[aria-pressed="true"]{background:var(--text);color:var
 
   <!-- ===== TAB THU CHI ===== -->
   <section id="tab-tc" hidden>
-    <h1>Thu – Chi</h1>
-    <p class="sub">Các khoản thu (bán gói, bán hàng) và chi theo tháng. Công nợ = Thành tiền − Thu thực.</p>
+    <div class="pghead"><h1>Thu – Chi</h1><span class="spacer"></span><span class="pgacts" id="tcActs"></span></div>
     <div class="tb">
       <div class="daynav">
         <button id="tcPrev" class="sm" title="Tháng trước" aria-label="Tháng trước">‹</button>
@@ -1576,7 +1601,7 @@ main #tab-nv #nvSeg button[aria-pressed="true"]{background:var(--text);color:var
 
     <div id="tcThu">
       <div class="tb">
-        <input type="search" id="tq" placeholder="Tìm người mua, SĐT, tên hàng…" aria-label="Tìm khoản thu" autocomplete="off">
+        <input type="search" id="tq" class="qbig" placeholder="Tìm người mua, SĐT, tên hàng…" aria-label="Tìm khoản thu" autocomplete="off">
         <select id="tflt">
           <option value="all">Tất cả</option>
           <option value="debt">Còn nợ</option>
@@ -1600,7 +1625,7 @@ main #tab-nv #nvSeg button[aria-pressed="true"]{background:var(--text);color:var
 
     <div id="tcChi" hidden>
       <div class="tb">
-        <input type="search" id="cq" placeholder="Tìm khoản chi, người chi…" aria-label="Tìm khoản chi" autocomplete="off">
+        <input type="search" id="cq" class="qbig" placeholder="Tìm khoản chi, người chi…" aria-label="Tìm khoản chi" autocomplete="off">
         <span class="spacer"></span>
         <button id="addC" class="primary">+ Thêm khoản chi</button>
       </div>
@@ -1620,8 +1645,7 @@ main #tab-nv #nvSeg button[aria-pressed="true"]{background:var(--text);color:var
 
   <!-- ===== TAB LỊCH SỬ ===== -->
   <section id="tab-ls" hidden>
-    <h1>Lịch sử</h1>
-    <p class="sub">Bấm vào một ngày trên lịch để mở ngày đó ở tab Hoạt động.</p>
+    <div class="pghead"><h1>Lịch sử</h1></div>
     <div class="tb">
       <div class="daynav">
         <button id="lsPrev" class="sm" title="Tháng trước" aria-label="Tháng trước">‹</button>
@@ -7214,6 +7238,18 @@ var SEED_CHI = [];
   sel.addEventListener("change", function () { setTimeout(sync, 0); });
   var o9 = SHARED.refreshNV; SHARED.refreshNV = function () { if (o9) o9.apply(this, arguments); sync(); };
   sync(); setTimeout(sync, 400);
+})();
+
+/* Thu – Chi: nút thêm nằm trên hàng tiêu đề như các tab khác, đổi theo đang xem Thu hay Chi */
+(function () {
+  var acts = document.getElementById("tcActs"), thu = document.getElementById("tcThu"), chi = document.getElementById("tcChi");
+  if (!acts || !thu || !chi) return;
+  var bt = ["addGd", "addPk"].map(function (id) { return document.getElementById(id); }).filter(Boolean);
+  var bc = [document.getElementById("addC")].filter(Boolean);
+  bt.concat(bc).forEach(function (b) { acts.appendChild(b); });
+  function sync() { bt.forEach(function (b) { b.hidden = thu.hidden; }); bc.forEach(function (b) { b.hidden = chi.hidden; }); }
+  if (window.MutationObserver) { var mo = new MutationObserver(sync); mo.observe(thu, { attributes: true, attributeFilter: ["hidden"] }); mo.observe(chi, { attributes: true, attributeFilter: ["hidden"] }); }
+  sync();
 })();
 
 /* Mở tab dùng gần nhất */

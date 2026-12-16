@@ -300,3 +300,32 @@ main #tab-nv #nvSeg button[aria-pressed="true"]{background:var(--text);color:var
   main #tab-nv #nvSeg button{flex:1;padding:0 4px;min-height:44px!important;overflow:hidden;text-overflow:ellipsis}
   #tab-nv .nvdates{justify-content:stretch}#tab-nv .nvdates input{flex:1;min-width:0}
 }
+
+/* ---- Đồng bộ giữa các tab ---- */
+/* Hàng tiêu đề: tên tab bên trái, nút chính bên phải (Lịch sử, Thu – Chi, Kho hàng giống Tổng quan, Hội viên, Nhân viên) */
+main .pghead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 16px;min-height:40px}
+main .pghead h1{margin:0;font-size:24px}
+main .pghead .pgacts{display:inline-flex;gap:8px;flex-wrap:wrap}
+main .pghead button[hidden]{display:none}
+#tab-gv .gvtop,#tab-nv .nvtop,#tab-hd .hdhead,#tab-kh .khhead{min-height:40px}
+/* Ô chọn tháng: cùng một kiểu ô xám ở Lịch sử, Thu – Chi và bảng lương */
+.daynav .monthlb,.mstep .mlab{display:inline-flex;align-items:center;justify-content:center;min-height:36px;min-width:0;padding:0 12px;border-radius:8px;background:var(--soft2);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+/* Thẻ số của Lịch sử, Thu – Chi: chữ và khoảng cách như thẻ số Tổng quan */
+.statc{padding:14px 16px 12px}
+.statc .l{color:var(--ink2);font-weight:500}
+.statc .v{font-size:24px;font-weight:650;letter-spacing:-.03em;line-height:1.15;margin-top:6px}
+/* Ô tìm kiếm: cùng nền xám, cùng kính lúp */
+#tq.qbig,#cq.qbig{flex:1 1 260px;max-width:520px;height:40px;padding-left:34px!important;background-color:var(--soft2);
+  background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%238e8e93" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>')!important;
+  background-repeat:no-repeat!important;background-position:11px 50%!important;background-size:16px!important}
+#wq.qbig{height:40px;background-color:var(--soft2)}
+@media (max-width:899px){
+  main .pghead{gap:10px;margin:4px 0 12px}
+  main .pghead h1{font-size:22px;flex:1;white-space:nowrap}
+  main .pghead .pgacts{gap:6px;flex-wrap:nowrap}
+  main .pghead .pgacts button{padding-left:10px;padding-right:10px;white-space:nowrap}
+  main .pghead .spacer{display:none}
+  .statc{padding:12px 14px 10px}
+  .statc .v{font-size:19px}
+  #tq.qbig,#cq.qbig,#wq.qbig{height:44px;max-width:none}
+}

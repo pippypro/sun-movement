@@ -922,6 +922,31 @@ swap("/* Mở tab dùng gần nhất */", """/* Nhân viên: nút gạt khoảng
 
 /* Mở tab dùng gần nhất */""")
 
+# ---- Đồng bộ giữa các tab: hàng tiêu đề (tên tab bên trái, nút chính bên phải), ô tìm có kính lúp
+between('    <h1>Lịch sử</h1>\n', '    <div class="tb">\n      <div class="daynav">\n        <button id="lsPrev"',
+        '    <div class="pghead"><h1>Lịch sử</h1></div>\n')
+between('    <h1>Thu – Chi</h1>\n', '    <div class="tb">\n      <div class="daynav">\n        <button id="tcPrev"',
+        '    <div class="pghead"><h1>Thu – Chi</h1><span class="spacer"></span><span class="pgacts" id="tcActs"></span></div>\n')
+between('    <h1>Kho hàng</h1>\n', '    <div class="note" id="storeWarn2"',
+        '    <div class="pghead"><h1>Kho hàng</h1><span class="spacer"></span><button id="addW" class="primary">+ Thêm sản phẩm</button></div>\n')
+swap('      <span class="spacer"></span>\n      <button id="addW" class="primary">+ Thêm sản phẩm</button>\n    </div>\n    <div class="chips" id="wstChips">',
+     '    </div>\n    <div class="chips" id="wstChips">')
+swap('<input type="search" id="tq" placeholder', '<input type="search" id="tq" class="qbig" placeholder')
+swap('<input type="search" id="cq" placeholder', '<input type="search" id="cq" class="qbig" placeholder')
+swap("/* Mở tab dùng gần nhất */", """/* Thu – Chi: nút thêm nằm trên hàng tiêu đề như các tab khác, đổi theo đang xem Thu hay Chi */
+(function () {
+  var acts = document.getElementById("tcActs"), thu = document.getElementById("tcThu"), chi = document.getElementById("tcChi");
+  if (!acts || !thu || !chi) return;
+  var bt = ["addGd", "addPk"].map(function (id) { return document.getElementById(id); }).filter(Boolean);
+  var bc = [document.getElementById("addC")].filter(Boolean);
+  bt.concat(bc).forEach(function (b) { acts.appendChild(b); });
+  function sync() { bt.forEach(function (b) { b.hidden = thu.hidden; }); bc.forEach(function (b) { b.hidden = chi.hidden; }); }
+  if (window.MutationObserver) { var mo = new MutationObserver(sync); mo.observe(thu, { attributes: true, attributeFilter: ["hidden"] }); mo.observe(chi, { attributes: true, attributeFilter: ["hidden"] }); }
+  sync();
+})();
+
+/* Mở tab dùng gần nhất */""")
+
 # ---- Báo cáo xuất ra: dựng lại theo bản mẫu đã duyệt (de-xuat/bao-cao), nền sáng
 import re as _re
 _css = (ROOT / "tools" / "ui_rpt.css").read_text(encoding="utf-8")
