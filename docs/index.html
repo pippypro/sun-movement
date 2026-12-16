@@ -1273,6 +1273,27 @@ tr.ccday:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 main #tab-kh #khList button.go{border:0;background:none;box-shadow:none}
 #tbW tr[data-id]{cursor:pointer}
 @media (hover:hover){#tbW tr[data-id]:hover{background:var(--soft)}}
+
+/* Hoạt động trên điện thoại: nút tạo báo cáo hiện sẵn cạnh nút nhập file */
+@media (max-width:899px){
+  #tab-hd .hdhead{flex-wrap:nowrap;gap:6px}
+  #tab-hd .hdhead h1{white-space:nowrap;margin-right:0}
+  #tab-hd .hdhead #bcPrint{display:inline-flex!important;flex:none;order:0}
+  #tab-hd .hdhead #impBtn{flex:none;white-space:nowrap;padding-left:11px;padding-right:11px}
+}
+
+/* Nút báo cáo ở Hoạt động: cùng kiểu nút "Báo cáo" ở Tổng quan */
+main #tab-hd #bcPrint.gpill{display:inline-flex;align-items:center;gap:6px;height:40px;min-height:40px;padding:0 14px;border-radius:8px;background:var(--surface);border:1px solid var(--hline);box-shadow:none;font-weight:500;color:var(--text);white-space:nowrap}
+main #tab-hd #bcPrint.gpill .ic{width:18px;height:18px;flex:none}
+@media (hover:hover){main #tab-hd #bcPrint.gpill:hover{background:var(--soft);border-color:var(--ink2);transform:translateY(-1px)}}
+@media (max-width:899px){main #tab-hd #bcPrint.gpill{height:44px;padding:0 12px}}
+@media (min-width:900px){main #tab-hd .hdhead #impBtn{height:40px;min-height:40px;border-radius:8px}}
+
+/* Tính lương tháng trên điện thoại: hai nút luôn cùng một dòng, chia đôi bề ngang */
+@media (max-width:899px){
+  #tab-nv .tb .paybrk{flex:0 0 100%;height:0}
+  #tab-nv .tb #paySum,#tab-nv .tb #payAll{flex:1 1 0;min-width:0;white-space:nowrap;justify-content:center;text-align:center}
+}
 </style>
 </head>
 <body>
@@ -1458,9 +1479,9 @@ main #tab-kh #khList button.go{border:0;background:none;box-shadow:none}
     <p class="sub">Lương = lương cố định hoặc lương giờ × giờ công, cộng tiền dạy và hoa hồng. Hoa hồng từ 11/2026 = 10% số tiền đã thu của gói tập và hàng.</p>
     <div class="tb">
       <input type="month" id="payM">
-      <span class="spacer"></span>
-      <button id="paySum"><svg class="pi" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Bảng lương tổng hợp</button>
-      <button id="payAll" class="primary"><svg class="pi" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Xuất tất cả phiếu lương</button>
+      <span class="spacer paybrk"></span>
+      <button id="paySum" title="Tải bảng lương tổng hợp"><svg class="pi" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Bảng lương</button>
+      <button id="payAll" class="primary" title="Xuất tất cả phiếu lương"><svg class="pi" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Phiếu lương</button>
     </div>
     <div id="payList"></div>
     <div class="meta">Bấm vào dòng để xem chi tiết lương. Bấm tên để sửa hồ sơ. "Cộng / trừ" nhập Media / BHXH / khoản trừ của tháng.</div>
@@ -1587,8 +1608,7 @@ main #tab-kh #khList button.go{border:0;background:none;box-shadow:none}
     <div class="hdhead">
       <h1>Hoạt động</h1>
       <span class="spacer"></span>
-      <button id="hdMore" type="button" class="phonly" aria-expanded="false" aria-label="Thao tác khác: tạo báo cáo hoạt động" title="Tạo báo cáo hoạt động">⋯</button>
-      <button id="bcPrint" type="button">Tạo báo cáo hoạt động</button>
+      <button id="bcPrint" type="button" class="gpill" title="Tạo báo cáo hoạt động" aria-label="Tạo báo cáo hoạt động"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h7l4 4V19a1.5 1.5 0 01-1.5 1.5h-9.5A1.5 1.5 0 015.5 19V5A1.5 1.5 0 017 3.5zM14 3.5v4h4M9 13h6M9 16.5h6"/></svg>Báo cáo</button>
       <button id="impBtn" class="primary" type="button">Nhập file<span class="lbd"> ngày</span></button>
       <input type="file" id="impFile" accept=".xlsx,.xls" hidden>
     </div>
@@ -1601,9 +1621,6 @@ main #tab-kh #khList button.go{border:0;background:none;box-shadow:none}
       </div>
       <span class="spacer"></span>
       <button id="hdWipe" class="danger sm" type="button">Xóa dữ liệu ngày</button>
-      <nav class="hdjump" aria-label="Nhảy tới mục">
-        <button type="button" data-go="hdSecCls">Lớp</button><button type="button" data-go="hdSecPT">PT</button><button type="button" data-go="hdSecFree">Tự do</button><button type="button" data-go="hdSecCC">Chấm công</button><button type="button" data-go="hdSecTC">Thu – Chi</button>
-      </nav>
     </div>
     <button type="button" class="hdcare" id="hdCare" hidden><span class="tag warn" id="hdCareN"></span><span class="t">hội viên cần liên hệ</span><span class="spacer"></span><span class="go">Xem danh sách</span></button>
     <div class="impinfo" id="hdImpInfo" hidden></div>
