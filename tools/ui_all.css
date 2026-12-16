@@ -382,3 +382,11 @@ tr.ccday:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 main #tab-kh #khList button.go{border:0;background:none;box-shadow:none}
 #tbW tr[data-id]{cursor:pointer}
 @media (hover:hover){#tbW tr[data-id]:hover{background:var(--soft)}}
+
+/* Hoạt động trên điện thoại: nút tạo báo cáo hiện sẵn cạnh nút nhập file */
+@media (max-width:899px){
+  #tab-hd .hdhead{flex-wrap:nowrap;gap:6px}
+  #tab-hd .hdhead h1{white-space:nowrap;margin-right:0}
+  #tab-hd .hdhead #bcPrint{display:inline-flex!important;align-items:center;flex:none;order:0;white-space:nowrap;padding-left:11px;padding-right:11px}
+  #tab-hd .hdhead #impBtn{flex:none;white-space:nowrap;padding-left:11px;padding-right:11px}
+}

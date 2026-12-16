@@ -1282,6 +1282,11 @@ swap("/* Mở tab dùng gần nhất */", """/* Nhân viên: hiện khoảng ng�
 
 /* Mở tab dùng gần nhất */""")
 
+# ---- Hoạt động trên điện thoại (người dùng yêu cầu 2026-12-16): nút tạo báo cáo hiện sẵn, bỏ nút ⋯ và hàng chip nhảy mục
+swap('      <button id="hdMore" type="button" class="phonly" aria-expanded="false" aria-label="Thao tác khác: tạo báo cáo hoạt động" title="Tạo báo cáo hoạt động">⋯</button>\n', '')
+swap('<button id="bcPrint" type="button">Tạo báo cáo hoạt động</button>', '<button id="bcPrint" type="button">Tạo báo cáo<span class="lbd"> hoạt động</span></button>')
+between('      <nav class="hdjump" aria-label="Nhảy tới mục">\n', '    </div>\n    <button type="button" class="hdcare" id="hdCare"', '')
+
 # ---- Báo cáo xuất ra: dựng lại theo bản mẫu đã duyệt (de-xuat/bao-cao), nền sáng
 import re as _re
 _css = (ROOT / "tools" / "ui_rpt.css").read_text(encoding="utf-8")

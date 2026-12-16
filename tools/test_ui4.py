@@ -1,4 +1,4 @@
-import pathlib
+﻿import pathlib
 from playwright.sync_api import sync_playwright
 src = pathlib.Path("artifact/index.v2.html").resolve().as_uri()
 def ok(n, c, x=""): print(("ĐẠT " if c else "LỖI ") + n, x)
@@ -37,11 +37,9 @@ with sync_playwright() as p:
     ok("Không lỗi trang", not errs, errs)
     ph = b.new_page(viewport={"width": 390, "height": 844}); e2 = []; ph.on("pageerror", lambda e: e2.append(str(e)))
     ph.goto(src); ph.wait_for_timeout(800); ph.evaluate("showTab('hd')"); ph.wait_for_timeout(300)
-    ok("ĐT: báo cáo ngày ẩn trong ⋯", not ph.locator("#bcPrint").is_visible())
-    ph.click("#hdMore"); ok("ĐT: ⋯ mở ra báo cáo ngày", ph.locator("#bcPrint").is_visible())
-    ph.click(".hdjump button[data-go=hdSecTC]"); ph.wait_for_timeout(900)
-    top = ph.evaluate("document.getElementById('hdSecTC').getBoundingClientRect().top"); bar = ph.evaluate("document.querySelector('#tab-hd .daybar').getBoundingClientRect().bottom")
-    ok("ĐT: chip nhảy tới Thu – Chi, không bị thanh ngày che", top >= bar - 1 and top < 500, (round(top), round(bar)))
+    ok("ĐT: nút tạo báo cáo hiện sẵn, không còn nút ⋯ và chip nhảy mục", ph.locator("#bcPrint").is_visible() and ph.locator("#hdMore").count() == 0 and ph.locator(".hdjump").count() == 0)
+    r1 = ph.evaluate("(function(){var a=document.getElementById('bcPrint').getBoundingClientRect(),b=document.getElementById('impBtn').getBoundingClientRect(),h=document.querySelector('#tab-hd .hdhead h1').getBoundingClientRect();return [h.right<=a.left+1, a.right<=b.left+1, b.right<=innerWidth, Math.abs(a.top-b.top)<3, document.documentElement.scrollWidth<=innerWidth]})()")
+    ok("ĐT: tên tab, nút báo cáo, nút nhập file nằm một hàng, không tràn", all(r1), r1)
     ph.evaluate("showTab('nv')"); ph.wait_for_timeout(300); ph.locator("#payList .slipc").first.scroll_into_view_if_needed()
     ph.screenshot(path="shots/v2/x-dt-light-nv-pay.png")
     ok("ĐT không lỗi, không tràn", not e2 and ph.evaluate("document.documentElement.scrollWidth<=innerWidth"), e2)
