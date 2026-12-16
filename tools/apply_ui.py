@@ -1084,6 +1084,74 @@ swap("/* Mở tab dùng gần nhất */", """/* Chấm công: Enter / Space mở
 
 /* Mở tab dùng gần nhất */""")
 
+# ---- Sửa lỗi mức vừa sau critique
+# Số hàng hết khớp với Kho hàng; một tên gọi cho tiền đã thu
+swap('<span>Hàng đã hết</span><b>\' + (out9 + neg9) + " mặt hàng</b></button>"',
+     '<span>Hết hàng</span><b>\' + out9 + " mặt hàng" + (neg9 ? " · âm kho " + neg9 : "") + "</b></button>"')
+swap('mTile("Thực thu"', 'mTile("Thu thực"')
+swap('card("Còn lại (thu thực − chi)"', 'card("Còn lại"')
+# Nút xuất phiếu lương chỉ nổi bật khi đã có người khai lương
+swap('    var rows = payData(mk), html = "";\n    rows.forEach(function (r) {\n      var R = rowsOf(r);',
+     '    var rows = payData(mk), html = "";\n    (function () { var pa = $("payAll"); if (pa) pa.classList.toggle("primary", rows.some(function (r) { return r.rate || r.msal; })); })();\n'
+     '    rows.forEach(function (r) {\n      var R = rowsOf(r);')
+# Kho hàng: hàng có tồn kho lên trước, gói tập xuống sau
+swap('}).sort(function (a, b) { return a.stt - b.stt; });\n    var html = "";\n    var wSz = renderK.size',
+     '}).sort(function (a, b) { return ((tracked(b) ? 1 : 0) - (tracked(a) ? 1 : 0)) || (a.stt - b.stt); });\n    var html = "";\n    var wSz = renderK.size')
+# Tab phụ trên điện thoại: ô "Thêm" hiện tên tab đang mở
+swap('    more.classList.toggle("on", !!EXTRA[cur]);\n',
+     '    more.classList.toggle("on", !!EXTRA[cur]);\n'
+     '    (function () { var lb = more.querySelector(".lb"), nm = { ls: "Lịch sử", nv: "Nhân viên", wh: "Kho hàng" }[cur]; if (lb) lb.textContent = nm || "Thêm"; more.setAttribute("aria-label", nm ? nm + " · mở danh sách tab khác" : "Thêm tab khác"); })();\n')
+# Hộp thoại: Esc / bấm nền khi đang nhập dở thì hỏi lại; Enter để lưu
+swap('$("ov").addEventListener("mousedown", function (e) { if (e.target === $("ov")) cancelDlg(); });\n'
+     'document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("ov").hidden) cancelDlg(); });\n',
+     '''var dlgDirty = false, dlgWarnAt = 0;
+function softCancel() {
+  if (dlgDirty && Date.now() - dlgWarnAt > 4000) { dlgWarnAt = Date.now(); toast("Đang nhập dở — bấm lần nữa để đóng và bỏ phần đã nhập"); return; }
+  cancelDlg();
+}
+$("dlg").addEventListener("input", function () { dlgDirty = true; });
+$("ov").addEventListener("mousedown", function (e) { if (e.target === $("ov")) softCancel(); });
+document.addEventListener("keydown", function (e) {
+  if ($("ov").hidden) return;
+  if (e.key === "Escape") { softCancel(); return; }
+  if (e.key === "Enter" && !e.defaultPrevented && !e.isComposing && e.target.tagName === "INPUT" && $("dlg").contains(e.target) &&
+      !/^(checkbox|radio|file|button)$/.test(e.target.type) && (typeof sugBox === "undefined" || sugBox.hidden)) {
+    var pb = $("dlg").querySelector("button.primary"); if (pb && !pb.disabled) { e.preventDefault(); pb.click(); }
+  }
+});
+''')
+swap('  d.innerHTML = html; $("ov").hidden = false; dlgCancel = onCancel || null;\n',
+     '  d.innerHTML = html; $("ov").hidden = false; dlgCancel = onCancel || null; dlgDirty = false; dlgWarnAt = 0;\n')
+swap("/* Mở tab dùng gần nhất */", """/* Ô nhập sinh động chưa có nhãn: lấy nhãn từ chữ gợi ý; đúng bàn phím cho SĐT, email */
+document.addEventListener("focusin", function (e) {
+  var el = e.target; if (!el || !/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) return;
+  if (/phone/i.test(el.id) && !el.getAttribute("inputmode")) { el.setAttribute("inputmode", "tel"); el.setAttribute("autocomplete", "off"); }
+  if (/email/i.test(el.id) && !el.getAttribute("inputmode")) { el.setAttribute("inputmode", "email"); el.setAttribute("spellcheck", "false"); el.setAttribute("autocapitalize", "off"); }
+  if (el.getAttribute("aria-label") || el.getAttribute("aria-labelledby") || el.closest("label") || (el.id && document.querySelector('label[for="' + el.id + '"]'))) return;
+  var lb = (el.getAttribute("placeholder") || el.title || "").replace(/^\\+\\s*/, "");
+  if (!lb && (el.type === "checkbox" || el.type === "radio")) { var row = el.closest("tr,.trow,li,div"); lb = row ? "Chọn " + (row.textContent || "").replace(/\\s+/g, " ").trim().slice(0, 60) : ""; }
+  if (!lb && el.tagName === "SELECT" && el.options.length) lb = el.options[0].textContent;
+  if (!lb && el.type === "time") lb = "Giờ";
+  if (lb) el.setAttribute("aria-label", lb);
+});
+
+/* Màu thanh trình duyệt theo giao diện đang chọn; cảnh báo khi đóng tab lúc còn thay đổi chưa lưu */
+(function () {
+  var root = document.documentElement, metas = document.querySelectorAll('meta[name="theme-color"]');
+  var orig = [].map.call(metas, function (m) { return m.getAttribute("content"); });
+  function sync() {
+    var t = root.getAttribute("data-theme");
+    [].forEach.call(metas, function (m, i) { m.setAttribute("content", t === "dark" ? "#0f0e0e" : t === "light" ? "#f4f3f1" : orig[i]); });
+  }
+  if (window.MutationObserver) new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+  sync();
+  window.addEventListener("beforeunload", function (e) {
+    if (typeof SHARED !== "undefined" && SHARED.hasPending && SHARED.hasPending()) { e.preventDefault(); e.returnValue = ""; }
+  });
+})();
+
+/* Mở tab dùng gần nhất */""")
+
 # ---- Báo cáo xuất ra: dựng lại theo bản mẫu đã duyệt (de-xuat/bao-cao), nền sáng
 import re as _re
 _css = (ROOT / "tools" / "ui_rpt.css").read_text(encoding="utf-8")

@@ -125,7 +125,7 @@ var RPT = (function () {
     var html = R.head("Báo cáo tổng quan", esc(g.label));
 
     html += R.kpis([
-      ["Thực thu", money(g.paid), "cash", C ? deltaHTML(cur.paid, prv.paid, "up", C, true, true) : ""],
+      ["Thu thực", money(g.paid), "cash", C ? deltaHTML(cur.paid, prv.paid, "up", C, true, true) : ""],
       ["Giá trị bán ra", money(g.amount), "bag", ""],
       ["Công nợ phát sinh", money(g.debt), "cal", ""],
       ["Chi", money(g.chi), "down", C ? deltaHTML(cur.chi, prv.chi, "flat", C, true) : ""],

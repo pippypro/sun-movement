@@ -360,3 +360,6 @@ tr.ccday:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
   table.wrapm th:first-child,table.wrapm td:first-child{padding-left:16px}
   table.wrapm td[colspan]{text-align:left!important}
 }
+
+/* Sửa lỗi mức vừa sau critique */
+.ov{overscroll-behavior:contain}
