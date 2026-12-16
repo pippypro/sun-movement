@@ -883,5 +883,25 @@ TAIL = r'''/* ===== UI v2: trợ năng và thao tác chung ===== */
 '''
 swap("/* Mở tab dùng gần nhất */", TAIL + "/* Mở tab dùng gần nhất */")
 
+# ---- Báo cáo xuất ra: nối lớp kiểu dáng mới vào sau CSS cũ (không đụng nội dung báo cáo)
+import re as _re
+_rpt = (ROOT / "tools" / "ui_rpt.css").read_text(encoding="utf-8")
+_rpt = _re.sub(r"/\*(?!==).*?\*/", "", _rpt, flags=_re.S)
+
+
+def _part(name):
+    m = _re.search(r"/\*==%s==\*/(.*?)(?=/\*==|\Z)" % name, _rpt, _re.S)
+    css = _re.sub(r"\s*\n\s*", "", m.group(1)).strip()
+    assert css and '"' not in css and "\\" not in css, name
+    return css
+
+
+swap('"@media print{body{background:#fff}.wrap{max-width:none;padding:0}',
+     '"' + _part("PRINT") + '" +\n    "@media print{body{background:#fff}.wrap{max-width:none;padding:0}')
+swap('"@media(max-width:640px){.slip .cols{grid-template-columns:1fr}}";',
+     '"@media(max-width:640px){.slip .cols{grid-template-columns:1fr}}" +\n    "' + _part("SLIP") + '";')
+swap('"@media(max-width:560px){.sumcards{grid-template-columns:1fr}.tsum th,.tsum td{padding:8px 7px;font-size:12px}}";',
+     '"@media(max-width:560px){.sumcards{grid-template-columns:1fr}.tsum th,.tsum td{padding:8px 7px;font-size:12px}}" +\n      "' + _part("SUM") + '";')
+
 DST.write_text(s, encoding="utf-8", newline="")
 print("Đã ghi", DST, len(s.encode("utf-8")), "byte · đổi", n_dots, "dấu ba chấm")
