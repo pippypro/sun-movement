@@ -1152,6 +1152,82 @@ document.addEventListener("focusin", function (e) {
 
 /* Mở tab dùng gần nhất */""")
 
+# ---- Hoàn tác khi xóa học viên khỏi lớp, buổi PT, lượt tự do: trả lại đúng lượt điểm danh cũ
+swap('    return m ? { left: m.left, name: m.name, free: !!e.nod } : null;\n  };\n',
+     '''    return m ? { left: m.left, name: m.name, free: !!e.nod, e: e } : null;
+  };
+  /* Đặt lại đúng lượt điểm danh vừa gỡ (dùng cho Hoàn tác): trừ lại buổi nếu lượt đó có trừ */
+  SHARED.reattend = function (e) {
+    if (!e || !e.id) return null;
+    for (var i = 0; i < log.length; i++) if (log[i].id === e.id) return null;
+    var m = find(e.mid); if (!m) return null;
+    if (!e.nod) { m.left -= 1; m.used += 1; }
+    log.push(e);
+    save(); render();
+    return { lid: e.id, left: m.left, name: m.name, free: !!e.nod };
+  };
+''')
+swap('''    if (s && s.lid) {
+      var res = SHARED.unattend(s.lid);
+      if (res) toast(res.free ? "Đã bỏ điểm danh · " + res.name : "Đã hoàn lại 1 buổi · " + res.name + " còn " + res.left);
+    }
+    r.classes[ci].students.splice(j, 1);
+    saveR(); renderCls(); renderPay();
+  }
+''', '''    if (!s) return;
+    var res = s.lid ? SHARED.unattend(s.lid) : null;
+    var d0 = day(), cname = r.classes[ci].name, keep = JSON.parse(JSON.stringify(s));
+    r.classes[ci].students.splice(j, 1);
+    saveR(); renderCls(); renderPay();
+    toast(res ? (res.free ? "Đã bỏ điểm danh · " + res.name : "Đã hoàn lại 1 buổi · " + res.name + " còn " + res.left) : "Đã bỏ " + (s.n || "học viên") + " khỏi lớp", function () {
+      if (day() !== d0) { toast("Đã chuyển sang ngày khác nên không hoàn tác được"); return; }
+      var c = null; rep().classes.forEach(function (x) { if (!c && x.name === cname) c = x; });
+      if (!c) { toast("Lớp " + cname + " không còn nên không hoàn tác được"); return; }
+      if (c.students.length >= MAX_STU) { toast("Lớp đã đủ " + MAX_STU + " học viên nên không hoàn tác được"); return; }
+      var back = res && res.e ? SHARED.reattend(res.e) : null;
+      if (keep.lid && !back) { keep.lid = null; keep.mid = null; }
+      c.students.splice(Math.min(j, c.students.length), 0, keep);
+      saveR(); renderCls(); renderPay();
+      toast("Đã khôi phục · " + (keep.n || "") + (back && !back.free ? " · trừ lại 1 buổi, còn " + back.left : ""));
+    });
+  }
+''')
+swap('''      if (p && p.lid) { var res = SHARED.unattend(p.lid); if (res) toast(res.free ? "Đã bỏ điểm danh · " + res.name : "Đã hoàn lại 1 buổi · " + res.name + " còn " + res.left); }
+      rep().pts.splice(i, 1); saveR(); renderPT(); renderPay();
+    }
+''', '''      if (!p) return;
+      var res = p.lid ? SHARED.unattend(p.lid) : null;
+      var d0 = day(), keep = JSON.parse(JSON.stringify(p));
+      rep().pts.splice(i, 1); saveR(); renderPT(); renderPay();
+      toast(res ? (res.free ? "Đã bỏ điểm danh · " + res.name : "Đã hoàn lại 1 buổi · " + res.name + " còn " + res.left) : "Đã xóa buổi PT" + (p.client ? " · " + p.client : ""), function () {
+        if (day() !== d0) { toast("Đã chuyển sang ngày khác nên không hoàn tác được"); return; }
+        var back = res && res.e ? SHARED.reattend(res.e) : null;
+        if (keep.lid && !back) { keep.lid = null; keep.mid = null; }
+        var a = rep().pts; a.splice(Math.min(i, a.length), 0, keep);
+        saveR(); renderPT(); renderPay();
+        toast("Đã khôi phục buổi PT" + (keep.client ? " · " + keep.client : "") + (back && !back.free ? " · trừ lại 1 buổi, còn " + back.left : ""));
+      });
+    }
+''')
+swap('''    var fr0 = rep().free[+b.dataset.delfr];
+    if (fr0 && fr0.lid && SHARED.unattend) SHARED.unattend(fr0.lid);
+    rep().free.splice(+b.dataset.delfr, 1); saveR(); renderFree();
+    if (fr0 && fr0.lid) toast("Đã xóa và hoàn lại 1 buổi cho " + fr0.name);
+''', '''    var fi = +b.dataset.delfr, fr0 = rep().free[fi];
+    if (!fr0) return;
+    var res = fr0.lid && SHARED.unattend ? SHARED.unattend(fr0.lid) : null;
+    var d0 = day(), keep = JSON.parse(JSON.stringify(fr0));
+    rep().free.splice(fi, 1); saveR(); renderFree();
+    toast(res ? (res.free ? "Đã bỏ điểm danh · " + res.name : "Đã hoàn lại 1 buổi · " + res.name + " còn " + res.left) : "Đã xóa lượt tập tự do" + (fr0.name ? " · " + fr0.name : ""), function () {
+      if (day() !== d0) { toast("Đã chuyển sang ngày khác nên không hoàn tác được"); return; }
+      var back = res && res.e ? SHARED.reattend(res.e) : null;
+      if (keep.lid && !back) { keep.lid = null; keep.mid = null; }
+      var a = rep().free; a.splice(Math.min(fi, a.length), 0, keep);
+      saveR(); renderFree();
+      toast("Đã khôi phục · " + (keep.name || "") + (back && !back.free ? " · trừ lại 1 buổi, còn " + back.left : ""));
+    });
+''')
+
 # ---- Báo cáo xuất ra: dựng lại theo bản mẫu đã duyệt (de-xuat/bao-cao), nền sáng
 import re as _re
 _css = (ROOT / "tools" / "ui_rpt.css").read_text(encoding="utf-8")
