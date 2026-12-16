@@ -33,4 +33,6 @@ old_ = 'len(links) == 4 and all(os.path.isfile(os.path.join(root, "docs", h)) fo
 assert src.count(old_) == 1
 src = src.replace(old_, 'len(links) == 3 and all(os.path.isfile(os.path.normpath(os.path.join(root, "docs", "test", h))) for h in links)')
 sys.argv = [sys.argv[0], sys.argv[1], sys.argv[2], "--test"]
+assert src.count('"bao-cao-ngay-"') == 2
+src = src.replace('"bao-cao-ngay-"', '"bao-cao-hoat-dong-"')  # bản thử: báo cáo ngày đổi tên thành báo cáo hoạt động
 exec(compile(src, "test_web.py(ban thu)", "exec"))

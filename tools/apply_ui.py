@@ -595,8 +595,8 @@ swap("""<button class="sm" data-slip="' + r.s.id + '">⬇ Phiếu</button>""", "
 # ---------------------------------------------------------------- Hoạt động (Đợt 4)
 swap('    <h1>Hoạt động</h1>\n    <p class="sub">Điểm danh, chấm công và thu – chi của từng ngày. Dữ liệu tự lưu.</p>\n    <div class="tb daybar">\n',
      '    <div class="hdhead">\n      <h1>Hoạt động</h1>\n      <span class="spacer"></span>\n'
-     '      <button id="hdMore" type="button" class="phonly" aria-expanded="false" aria-label="Thao tác khác: tạo báo cáo ngày" title="Tạo báo cáo ngày">⋯</button>\n'
-     '      <button id="bcPrint" type="button">Tạo báo cáo ngày</button>\n'
+     '      <button id="hdMore" type="button" class="phonly" aria-expanded="false" aria-label="Thao tác khác: tạo báo cáo hoạt động" title="Tạo báo cáo hoạt động">⋯</button>\n'
+     '      <button id="bcPrint" type="button">Tạo báo cáo hoạt động</button>\n'
      '      <button id="impBtn" class="primary" type="button">Nhập file<span class="lbd"> ngày</span></button>\n'
      '      <input type="file" id="impFile" accept=".xlsx,.xls" hidden>\n'
      '    </div>\n    <div class="tb daybar">\n')
@@ -882,6 +882,11 @@ TAIL = r'''/* ===== UI v2: trợ năng và thao tác chung ===== */
 
 '''
 swap("/* Mở tab dùng gần nhất */", TAIL + "/* Mở tab dùng gần nhất */")
+
+# ---- "Báo cáo ngày" đổi tên thành "Báo cáo hoạt động" cho trùng tên tab
+swap("<span>Báo cáo ngày · ' + esc(dow", "<span>Báo cáo hoạt động · ' + esc(dow")
+swap("<title>B\\u00e1o c\\u00e1o ng\\u00e0y ' + esc(d)", "<title>Báo cáo hoạt động ' + esc(d)")
+swap('filename: "bao-cao-ngay-" + d', 'filename: "bao-cao-hoat-dong-" + d')
 
 # ---- Báo cáo xuất ra: nối lớp kiểu dáng mới vào sau CSS cũ (không đụng nội dung báo cáo)
 import re as _re

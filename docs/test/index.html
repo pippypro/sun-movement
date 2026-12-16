@@ -1476,8 +1476,8 @@ main .meta{padding-left:0;margin-left:0}
     <div class="hdhead">
       <h1>Hoạt động</h1>
       <span class="spacer"></span>
-      <button id="hdMore" type="button" class="phonly" aria-expanded="false" aria-label="Thao tác khác: tạo báo cáo ngày" title="Tạo báo cáo ngày">⋯</button>
-      <button id="bcPrint" type="button">Tạo báo cáo ngày</button>
+      <button id="hdMore" type="button" class="phonly" aria-expanded="false" aria-label="Thao tác khác: tạo báo cáo hoạt động" title="Tạo báo cáo hoạt động">⋯</button>
+      <button id="bcPrint" type="button">Tạo báo cáo hoạt động</button>
       <button id="impBtn" class="primary" type="button">Nhập file<span class="lbd"> ngày</span></button>
       <input type="file" id="impFile" accept=".xlsx,.xls" hidden>
     </div>
@@ -3901,7 +3901,7 @@ var SEED_ITEMS = [];
     }
     function tbl(inner, stack) { return '<div class="tw"><table' + (stack ? ' class="stack"' : "") + ">" + inner + "</table></div>"; }
 
-    var html = '<header class="brand">' + LOGO + '<span>Báo cáo ngày · ' + esc(dow ? dow + " " + d : d) + "</span></header>";
+    var html = '<header class="brand">' + LOGO + '<span>Báo cáo hoạt động · ' + esc(dow ? dow + " " + d : d) + "</span></header>";
 
     var payTot = 0, payHtml = "";
     payRows().filter(function (x) { return x.sum > 0; }).forEach(function (x) {
@@ -4025,12 +4025,12 @@ var SEED_ITEMS = [];
     "@media print{body{background:#fff}.wrap{max-width:none;padding:0}.sec,.stat{break-inside:avoid;border-color:#bbb}.hint{display:none}}";
   $("bcPrint").addEventListener("click", function () {
     var d = day();
-    var doc = '<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>B\u00e1o c\u00e1o ng\u00e0y ' + esc(d) + "</title><style>" + PRINT_CSS + '</style></head><body><div class="wrap">' + printHTML() +
+    var doc = '<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Báo cáo hoạt động ' + esc(d) + "</title><style>" + PRINT_CSS + '</style></head><body><div class="wrap">' + printHTML() +
       '<p class="hint">Mu\u1ed1n in ho\u1eb7c l\u01b0u PDF: nh\u1ea5n Ctrl+P (m\u00e1y t\u00ednh) ho\u1eb7c menu Chia s\u1ebb \u2192 In (\u0111i\u1ec7n tho\u1ea1i).</p>' +
       "</div></body></html>";
     claude.use("downloads").then(function (dl) {
       if (!dl) { $("okB").textContent = "Kh\u00f4ng t\u1ea3i \u0111\u01b0\u1ee3c \u1edf ch\u1ebf \u0111\u1ed9 n\u00e0y"; return; }
-      dl.save({ filename: "bao-cao-ngay-" + d.replace(/\//g, "-") + ".html", data: doc })
+      dl.save({ filename: "bao-cao-hoat-dong-" + d.replace(/\//g, "-") + ".html", data: doc })
         .then(function () { $("okB").textContent = "\u0110\u00e3 l\u01b0u b\u00e1o c\u00e1o + \u0111ang t\u1ea3i k\u00e8m file sao l\u01b0u"; if (SHARED.doBackup) {
             var _ua = navigator.userAgent || "";
             if (/iPhone|iPad|iPod|Android/i.test(_ua) || (/Mac/.test(navigator.platform || "") && navigator.maxTouchPoints > 1)) {
