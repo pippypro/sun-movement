@@ -154,7 +154,7 @@ var RPT = (function () {
     var inner = "";
     if (g.comm.length) {
       g.comm.forEach(function (s) {
-        inner += '<tr><td class="name">' + esc(s.name) + '</td><td data-l="Gói tập (thành tiền)" class="num">' + money(s.goi) + '</td><td data-l="HH gói" class="num">' + money(s.goiHH) + (s.mult != null ? " (" + Math.round(s.mult * 100) + "%)" : "") +
+        inner += '<tr><td class="name">' + esc(s.name) + '</td><td data-l="Gói tập (thành tiền)" class="num">' + money(s.goi) + '</td><td data-l="HH gói" class="num">' + money(s.goiHH) + (s.mult != null ? " (bậc " + Math.round(s.mult * 100) + "%)" : "") +
           '</td><td data-l="Hàng (thành tiền)" class="num">' + money(s.hang) + '</td><td data-l="HH hàng" class="num">' + money(s.hangHH) +
           '</td><td data-l="Tổng hoa hồng" class="num pay">' + money(s.tot) + "</td></tr>";
       });
@@ -200,10 +200,10 @@ var RPT = (function () {
     var c1 = colTbl(R.c1, "–"), c2 = colTbl(R.c2, "Không có buổi dạy trong tháng"), c3 = colTbl(R.c3, "Không có khoản trừ");
 
     html += '<div class="cols">' +
-      '<div class="scol add"><h3>Lương &amp; hoa hồng</h3>' + c1 + '<div class="ssum"><span>Thực lĩnh (1)</span><span>' + moneyV(r.p1) + "</span></div></div>" +
+      '<div class="scol add"><h3>Lương &amp; hoa hồng</h3>' + c1 + '<div class="ssum"><span>Tổng lương &amp; hoa hồng (1)</span><span>' + moneyV(r.p1) + "</span></div></div>" +
       '<div class="scol add"><h3>Tiền dạy</h3>' + c2 + '<div class="ssum"><span>Tổng lương dạy (2)</span><span>' + moneyV(r.teach) + "</span></div></div>" +
       '<div class="scol subt"><h3>Khấu trừ</h3>' + c3 + '<div class="ssum"><span>Tổng trừ (3)</span><span>' + moneyV(r.deduct) + "</span></div></div></div>";
-    html += '<div class="total"><span class="l">Tổng cộng<small>(1) + (2) − (3)</small></span><b>' + moneyV(r.total) + "</b></div>";
+    html += '<div class="total"><span class="l">Thực lĩnh<small>(1) + (2) − (3)</small></span><b>' + moneyV(r.total) + "</b></div>";
     if (r.adj.note) html += '<p class="memo">Ghi chú: ' + esc(r.adj.note) + "</p>";
     return html + "</section>";
   }

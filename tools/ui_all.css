@@ -363,3 +363,22 @@ tr.ccday:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 
 /* Sửa lỗi mức vừa sau critique */
 .ov{overscroll-behavior:contain}
+
+/* Ba mục còn lại sau critique */
+.dlg label .req{display:inline!important;color:var(--bad);font-weight:600;margin:0}
+.dlg details.fmore{grid-column:1/-1;border-top:1px solid var(--hline);padding-top:10px}
+.dlg details.fmore>summary{cursor:pointer;font-weight:600;font-size:14px;min-height:36px;display:flex;align-items:center;gap:8px;list-style:none}
+.dlg details.fmore>summary::-webkit-details-marker{display:none}
+.dlg details.fmore>summary::before{content:"";width:7px;height:7px;border-right:2px solid var(--ink2);border-bottom:2px solid var(--ink2);transform:rotate(-45deg);flex:none;margin:0 4px 0 2px}
+.dlg details.fmore[open]>summary::before{transform:rotate(45deg)}
+.dlg details.fmore>summary small{font-weight:400;color:var(--muted);font-size:13px}
+.dlg details.fmore>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.dlg details.fmore>.grid{margin-top:8px}
+.thead small.nvrg{font-weight:400;font-variant-numeric:tabular-nums}
+#tab-hd input.qadd{padding-left:34px!important;
+  background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%238e8e93" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>')!important;
+  background-repeat:no-repeat!important;background-position:11px 50%!important;background-size:16px!important}
+#tab-hd select.clsadd{background-color:var(--surface);border:1px solid var(--hline);color:var(--text);font-weight:500;min-width:0;width:auto;max-width:240px;border-radius:8px}
+main #tab-kh #khList button.go{border:0;background:none;box-shadow:none}
+#tbW tr[data-id]{cursor:pointer}
+@media (hover:hover){#tbW tr[data-id]:hover{background:var(--soft)}}

@@ -1254,6 +1254,25 @@ tr.ccday:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 
 /* Sửa lỗi mức vừa sau critique */
 .ov{overscroll-behavior:contain}
+
+/* Ba mục còn lại sau critique */
+.dlg label .req{display:inline!important;color:var(--bad);font-weight:600;margin:0}
+.dlg details.fmore{grid-column:1/-1;border-top:1px solid var(--hline);padding-top:10px}
+.dlg details.fmore>summary{cursor:pointer;font-weight:600;font-size:14px;min-height:36px;display:flex;align-items:center;gap:8px;list-style:none}
+.dlg details.fmore>summary::-webkit-details-marker{display:none}
+.dlg details.fmore>summary::before{content:"";width:7px;height:7px;border-right:2px solid var(--ink2);border-bottom:2px solid var(--ink2);transform:rotate(-45deg);flex:none;margin:0 4px 0 2px}
+.dlg details.fmore[open]>summary::before{transform:rotate(45deg)}
+.dlg details.fmore>summary small{font-weight:400;color:var(--muted);font-size:13px}
+.dlg details.fmore>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.dlg details.fmore>.grid{margin-top:8px}
+.thead small.nvrg{font-weight:400;font-variant-numeric:tabular-nums}
+#tab-hd input.qadd{padding-left:34px!important;
+  background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%238e8e93" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>')!important;
+  background-repeat:no-repeat!important;background-position:11px 50%!important;background-size:16px!important}
+#tab-hd select.clsadd{background-color:var(--surface);border:1px solid var(--hline);color:var(--text);font-weight:500;min-width:0;width:auto;max-width:240px;border-radius:8px}
+main #tab-kh #khList button.go{border:0;background:none;box-shadow:none}
+#tbW tr[data-id]{cursor:pointer}
+@media (hover:hover){#tbW tr[data-id]:hover{background:var(--soft)}}
 </style>
 </head>
 <body>
@@ -1431,7 +1450,7 @@ tr.ccday:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
     </div>
 
     <div class="box">
-      <div class="thead">Nhân viên · giờ công trong khoảng <span class="spacer"></span><span id="nvTot" class="pill"></span></div>
+      <div class="thead">Giờ công <small class="ok nvrg" id="nvRgA"></small><span class="spacer"></span><span id="nvTot" class="pill"></span></div>
       <div class="nvgrid" id="tbNV"></div>
     </div>
 
@@ -1444,10 +1463,10 @@ tr.ccday:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
       <button id="payAll" class="primary"><svg class="pi" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Xuất tất cả phiếu lương</button>
     </div>
     <div id="payList"></div>
-    <div class="meta">Bấm vào dòng để xem chi tiết lương. Bấm tên để sửa hồ sơ. "Khoản ±" nhập Media / BHXH / khoản trừ của tháng.</div>
+    <div class="meta">Bấm vào dòng để xem chi tiết lương. Bấm tên để sửa hồ sơ. "Cộng / trừ" nhập Media / BHXH / khoản trừ của tháng.</div>
 
       <div class="box" style="margin-top:22px">
-      <div class="thead">Lịch sử chấm công <span class="spacer"></span><select id="nvWho"></select><button id="addCC2" class="sm">+ Thêm chấm công</button></div>
+      <div class="thead">Lịch sử chấm công <small class="ok nvrg" id="nvRgB"></small><span class="spacer"></span><select id="nvWho"></select><button id="addCC2" class="sm">+ Thêm chấm công</button></div>
       <div class="scroll"><table><thead><tr>
         <th>Ngày</th><th>Nhân viên</th><th>Ca 1</th><th>Ca 2</th><th class="num">Giờ</th><th></th>
       </tr></thead><tbody id="tbCC2"></tbody></table></div>
@@ -2394,7 +2413,7 @@ var SEED = [];
     var genders = ["Nam", "Nữ"]; if (v.gender && genders.indexOf(v.gender) < 0) genders.push(v.gender);
     var gsel = '<label>Giới tính<select id="f_gender">' + genders.map(function (g) { return '<option' + (g === v.gender ? " selected" : "") + ">" + esc(g) + "</option>"; }).join("") + "</select></label>";
     openDlg("<h2>" + (isNew ? "Thêm hội viên" : "Sửa hội viên") + '</h2><div class="grid">' +
-      inp("Tên hội viên", "name", "", true) + gsel + inp("SĐT", "phone") + inp("Email", "email", "", true) +
+      inp("Tên hội viên *", "name", "", true) + gsel + inp("SĐT", "phone") +
       dinp("Ngày tham gia", "joined") + (function () {
         var pc = {}, names = [];
         members.forEach(function (x) { var p = t(x.pack); if (p) pc[p] = (pc[p] || 0) + 1; });
@@ -2406,11 +2425,24 @@ var SEED = [];
       dinp("Ngày hết hạn", "expiry") + inp("Số buổi (tổng)", "total") +
       inp("Số buổi còn", "left", isNew ? "để trống = bằng tổng" : "") + inp("Số buổi đã tập", "used") +
       dinp("Liên lạc cuối", "contact") + inp("Giá dạy riêng khi tập 1 mình (đ)", "soloPay", "để trống = theo thang chung") +
-      '<label class="full">Ghi chú<textarea id="f_notes" rows="2">' + esc(v.notes) + "</textarea></label></div>" +
+      '<details class="full fmore"' + (v.email || v.notes ? " open" : "") + '><summary>Thêm thông tin <small>email, ghi chú</small></summary><div class="grid">' +
+      inp("Email", "email", "", true) +
+      '<label class="full">Ghi chú<textarea id="f_notes" rows="2">' + esc(v.notes) + "</textarea></label></div></details></div>" +
       '<div class="row">' + (isNew ? "" : '<button id="fDel" class="danger">Xóa</button>') +
       '<span class="spacer"></span><button id="fNo">Hủy</button><button id="fYes" class="primary">Lưu</button></div>');
     function val(k) { return $("f_" + k).value; }
     $("fNo").onclick = closeDlg;
+    if (isNew) (function () {
+      var typed = false;
+      $("f_left").addEventListener("input", function () { typed = true; });
+      ["f_total", "f_used"].forEach(function (k) {
+        $(k).addEventListener("input", function () {
+          if (typed) return;
+          var tt = parseInt($("f_total").value, 10), uu = parseInt($("f_used").value, 10) || 0;
+          $("f_left").value = isNaN(tt) ? "" : tt - uu;
+        });
+      });
+    })();
     if (!isNew) $("fDel").onclick = async function () {
       closeDlg();
       var ok = await ask("Xóa hội viên", "Xóa " + m.name + " khỏi danh sách? Không hoàn tác được.", "Xóa");
@@ -2936,7 +2968,8 @@ var SEED_ITEMS = [];
   $("addW").addEventListener("click", function () { editItem(null); });
   SHARED.exportWH = exportK;
   $("tbW").addEventListener("click", function (e) {
-    var b = e.target.closest("button[data-act]"); if (b) editItem(b.closest("tr").dataset.id);
+    var b = e.target.closest("button[data-act]"); if (b) { editItem(b.closest("tr").dataset.id); return; }
+    var tr9 = e.target.closest("tr[data-id]"); if (tr9) editItem(tr9.dataset.id);
   });
 
   loadK(); renderK();
@@ -3312,11 +3345,11 @@ var SEED_ITEMS = [];
         (r.rate || r.msal ? "" : ' <span class="tag warn">Chưa khai lương</span>') +
         '<span class="spacer"></span>' +
         '<span class="paytot">' + moneyV(r.total) + '</span> ' +
-        '<button class="sm" data-adj="' + r.s.id + '">Khoản ±</button> <button class="sm" data-slip="' + r.s.id + '">Phiếu lương</button></div>' +
+        '<button class="sm" data-adj="' + r.s.id + '">Cộng / trừ</button> <button class="sm" data-slip="' + r.s.id + '">Phiếu lương</button></div>' +
         '<div class="pad">' +
         '<div class="pinfo">' + R.inf.join(" · ") + "</div>" +
         '<div class="pcols">' +
-        '<div class="scol add"><h3>Lương &amp; hoa hồng</h3>' + colTbl(R.c1, "–") + '<div class="ssum"><span>Thực lĩnh (1)</span><span>' + moneyV(r.p1) + "</span></div></div>" +
+        '<div class="scol add"><h3>Lương &amp; hoa hồng</h3>' + colTbl(R.c1, "–") + '<div class="ssum"><span>Tổng lương &amp; hoa hồng (1)</span><span>' + moneyV(r.p1) + "</span></div></div>" +
         '<div class="scol add"><h3>Tiền dạy</h3>' + colTbl(R.c2, "Không có buổi dạy trong tháng") + '<div class="ssum"><span>Tổng lương dạy (2)</span><span>' + moneyV(r.teach) + "</span></div></div>" +
         '<div class="scol sub"><h3>Khấu trừ</h3>' + colTbl(R.c3, "Không có khoản trừ") + '<div class="ssum"><span>Tổng trừ (3)</span><span>' + moneyV(r.deduct) + "</span></div></div></div>" +
         (r.adj.note ? '<div class="pinfo" style="margin:8px 0 0">Ghi chú: ' + esc(r.adj.note) + "</div>" : "") +
@@ -3349,7 +3382,7 @@ var SEED_ITEMS = [];
       fh += '<label>Khoản trừ ' + (i + 1) + ' — lý do<input id="a_fl' + i + '" value="' + esc(x.lb) + '" placeholder="BHXH, phạt vi phạm…"></label>' +
         '<label>Số tiền<input id="a_fa' + i + '" inputmode="numeric" value="' + (x.amt || "") + '"></label>';
     });
-    openDlg("<h2>Khoản cộng / trừ — " + esc(s.name) + '</h2><p class="ok" style="margin:0 0 10px">Tháng ' + esc(mk) + " · khoản cộng tính vào Thực lĩnh (1), khoản trừ vào Tổng trừ (3)</p>" +
+    openDlg("<h2>Khoản cộng / trừ — " + esc(s.name) + '</h2><p class="ok" style="margin:0 0 10px">Tháng ' + esc(mk) + " · khoản cộng tính vào Tổng lương &amp; hoa hồng (1), khoản trừ vào Tổng trừ (3)</p>" +
       '<div class="grid">' + ah + '</div><hr style="border:0;border-top:1px solid var(--line);margin:10px 0"><div class="grid">' + fh +
       '<label class="full">Ghi chú phiếu lương<textarea id="a_note" rows="2">' + esc(a.note) + "</textarea></label></div>" +
       '<div class="row"><span class="spacer"></span><button id="aNo">Hủy</button><button id="aYes" class="primary">Lưu</button></div>');
@@ -3378,7 +3411,7 @@ var SEED_ITEMS = [];
     r.adj.adds.forEach(function (x) { if (x.lb || x.amt) c1.push({ lb: esc(x.lb), v: moneyV(x.amt) }); });
     if (cm.sportTot) c1.push({ lb: "Sale hàng (quần áo)", v: moneyV(cm.sportHH), sm: moneyV(cm.sportTot) + (cm.flat ? " × 10%" : " × 5%") });
     if (cm.supplTot) c1.push({ lb: "Sale hàng (Supplements)", v: moneyV(cm.supplHH), sm: moneyV(cm.supplTot) + (cm.flat ? " × 10%" : " × 5%") });
-    if (cm.goiTot) c1.push({ lb: "Sale gói tập", v: moneyV(cm.goiHH), sm: moneyV(cm.goiTot) + (cm.flat ? " × 10%" : " · bậc " + Math.round(cm.mult * 100) + "%") });
+    if (cm.goiTot) c1.push({ lb: "Sale gói tập", v: moneyV(cm.goiHH), sm: moneyV(cm.goiTot) + (cm.flat ? " × 10%" : " → " + moneyV(cm.A) + " × bậc " + Math.round(cm.mult * 100) + "%") });
     var c2 = [];
     ["1 học viên (giá riêng)", "1–2 học viên", "3 học viên", "4 học viên", "≥5 học viên",
       "1 học viên", "2 học viên", "3–4 học viên", "5–6 học viên", "7–8 học viên"].forEach(function (k2) {
@@ -3415,10 +3448,10 @@ var SEED_ITEMS = [];
     var c1 = colTbl(R.c1, "–"), c2 = colTbl(R.c2, "Không có buổi dạy trong tháng"), c3 = colTbl(R.c3, "Không có khoản trừ");
 
     html += '<div class="cols">' +
-      '<div class="scol add"><h3>Lương &amp; hoa hồng</h3>' + c1 + '<div class="ssum"><span>Thực lĩnh (1)</span><span>' + moneyV(r.p1) + "</span></div></div>" +
+      '<div class="scol add"><h3>Lương &amp; hoa hồng</h3>' + c1 + '<div class="ssum"><span>Tổng lương &amp; hoa hồng (1)</span><span>' + moneyV(r.p1) + "</span></div></div>" +
       '<div class="scol add"><h3>Tiền dạy</h3>' + c2 + '<div class="ssum"><span>Tổng lương dạy (2)</span><span>' + moneyV(r.teach) + "</span></div></div>" +
       '<div class="scol subt"><h3>Khấu trừ</h3>' + c3 + '<div class="ssum"><span>Tổng trừ (3)</span><span>' + moneyV(r.deduct) + "</span></div></div></div>";
-    html += '<div class="total"><span class="l">Tổng cộng<small>(1) + (2) − (3)</small></span><b>' + moneyV(r.total) + "</b></div>";
+    html += '<div class="total"><span class="l">Thực lĩnh<small>(1) + (2) − (3)</small></span><b>' + moneyV(r.total) + "</b></div>";
     if (r.adj.note) html += '<p class="memo">Ghi chú: ' + esc(r.adj.note) + "</p>";
     return html + "</section>";
   }
@@ -3662,7 +3695,7 @@ var SEED_ITEMS = [];
         '<input type="time" data-ptf="' + i + '" data-f="time" value="' + esc(p.time || "") + '">' +
         '<button class="icon" data-delpt="' + i + '" title="Xóa" aria-label="Xóa">' + ICON_DEL + "</button></div>";
     });
-    html += '<div class="trow"><span class="combo grow"><input class="cliIn" data-pt="new" placeholder="+ Thêm buổi PT" autocomplete="off"></span></div>';
+    html += '<div class="trow"><span class="combo grow"><input class="cliIn qadd" data-pt="new" placeholder="Gõ tên để thêm buổi PT…" aria-label="Thêm buổi PT: gõ tên hội viên" autocomplete="off"></span></div>';
     $("bcPT").innerHTML = html;
   }
 
@@ -3677,7 +3710,7 @@ var SEED_ITEMS = [];
         '<input type="time" data-fr="' + i + '" data-f="time" value="' + esc(p.time || "") + '">' +
         '<button class="icon" data-delfr="' + i + '" title="Xóa" aria-label="Xóa">' + ICON_DEL + "</button></div>";
     });
-    html += '<div class="trow"><input class="grow" list="dlFreeHV" data-fr="new" placeholder="+ Thêm hội viên tập tự do"></div>';
+    html += '<div class="trow"><input class="grow qadd" list="dlFreeHV" data-fr="new" placeholder="Gõ tên để thêm lượt tập tự do…" aria-label="Thêm lượt tập tự do: gõ tên hội viên" autocomplete="off"></div>';
     $("bcFree").innerHTML = html + dl;
   }
 
@@ -5386,7 +5419,7 @@ var SEED_CHI = [];
     var inner = "";
     if (g.comm.length) {
       g.comm.forEach(function (s) {
-        inner += '<tr><td class="name">' + esc(s.name) + '</td><td data-l="Gói tập (thành tiền)" class="num">' + money(s.goi) + '</td><td data-l="HH gói" class="num">' + money(s.goiHH) + (s.mult != null ? " (" + Math.round(s.mult * 100) + "%)" : "") +
+        inner += '<tr><td class="name">' + esc(s.name) + '</td><td data-l="Gói tập (thành tiền)" class="num">' + money(s.goi) + '</td><td data-l="HH gói" class="num">' + money(s.goiHH) + (s.mult != null ? " (bậc " + Math.round(s.mult * 100) + "%)" : "") +
           '</td><td data-l="Hàng (thành tiền)" class="num">' + money(s.hang) + '</td><td data-l="HH hàng" class="num">' + money(s.hangHH) +
           '</td><td data-l="Tổng hoa hồng" class="num pay">' + money(s.tot) + "</td></tr>";
       });
@@ -7464,6 +7497,18 @@ document.addEventListener("focusin", function (e) {
   window.addEventListener("beforeunload", function (e) {
     if (typeof SHARED !== "undefined" && SHARED.hasPending && SHARED.hasPending()) { e.preventDefault(); e.returnValue = ""; }
   });
+})();
+
+/* Nhân viên: hiện khoảng ngày đang xem cạnh tiêu đề Giờ công và Lịch sử chấm công */
+(function () {
+  var f = document.getElementById("nvFrom"), t = document.getElementById("nvTo"), a = document.getElementById("nvRgA"), b = document.getElementById("nvRgB");
+  if (!f || !t || !a || !b) return;
+  function d(v) { var p = (v || "").split("-"); return p.length === 3 ? p[2] + "/" + p[1] : ""; }
+  function sync() { var s = d(f.value) && d(t.value) ? "· " + d(f.value) + " – " + d(t.value) : ""; a.textContent = s; b.textContent = s; }
+  ["nvFrom", "nvTo", "nvRange"].forEach(function (id) { var el = document.getElementById(id); if (el) el.addEventListener("change", function () { setTimeout(sync, 0); }); });
+  var seg = document.getElementById("nvSeg"); if (seg) seg.addEventListener("click", function () { setTimeout(sync, 0); });
+  document.querySelectorAll('nav.tabs .tab[data-tab="nv"], #moreSheet button[data-go="nv"]').forEach(function (x) { x.addEventListener("click", function () { setTimeout(sync, 0); }); });
+  setTimeout(sync, 400);
 })();
 
 /* Mở tab dùng gần nhất */

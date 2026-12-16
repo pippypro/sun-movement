@@ -1228,6 +1228,60 @@ swap('''    var fr0 = rep().free[+b.dataset.delfr];
     });
 ''')
 
+# ---- Ba mục còn lại sau critique
+# (1) Tên gọi trong phần lương: "Thực lĩnh" chỉ còn là số cuối cùng nhân viên nhận
+swap('<div class="ssum"><span>Thực lĩnh (1)</span><span>\' + moneyV(r.p1)', '<div class="ssum"><span>Tổng lương &amp; hoa hồng (1)</span><span>\' + moneyV(r.p1)', 2)
+swap('khoản cộng tính vào Thực lĩnh (1), khoản trừ vào Tổng trừ (3)', 'khoản cộng tính vào Tổng lương &amp; hoa hồng (1), khoản trừ vào Tổng trừ (3)')
+swap('\'">Khoản ±</button> <button class="sm" data-slip="\'', '\'">Cộng / trừ</button> <button class="sm" data-slip="\'')
+swap('"Khoản ±" nhập Media / BHXH / khoản trừ của tháng.', '"Cộng / trừ" nhập Media / BHXH / khoản trừ của tháng.')
+swap('(cm.flat ? " × 10%" : " · bậc " + Math.round(cm.mult * 100) + "%") });',
+     '(cm.flat ? " × 10%" : " → " + moneyV(cm.A) + " × bậc " + Math.round(cm.mult * 100) + "%") });')
+# (2a) Form hội viên: tên bắt buộc, ô ít dùng gom vào "Thêm thông tin", số buổi còn tự tính khi thêm mới
+swap('inp("Tên hội viên", "name", "", true) + gsel + inp("SĐT", "phone") + inp("Email", "email", "", true) +\n',
+     'inp("Tên hội viên *", "name", "", true) + gsel + inp("SĐT", "phone") +\n')
+swap('''      dinp("Liên lạc cuối", "contact") +
+      '<label class="full">Ghi chú<textarea id="f_notes" rows="2">' + esc(v.notes) + "</textarea></label></div>" +''',
+     '''      dinp("Liên lạc cuối", "contact") +
+      '<details class="full fmore"' + (v.email || v.notes ? " open" : "") + '><summary>Thêm thông tin <small>email, ghi chú</small></summary><div class="grid">' +
+      inp("Email", "email", "", true) +
+      '<label class="full">Ghi chú<textarea id="f_notes" rows="2">' + esc(v.notes) + "</textarea></label></div></details></div>" +''')
+swap('    if (!isNew) $("fDel").onclick = async function () {',
+     '''    if (isNew) (function () {
+      var typed = false;
+      $("f_left").addEventListener("input", function () { typed = true; });
+      ["f_total", "f_used"].forEach(function (k) {
+        $(k).addEventListener("input", function () {
+          if (typed) return;
+          var tt = parseInt($("f_total").value, 10), uu = parseInt($("f_used").value, 10) || 0;
+          $("f_left").value = isNaN(tt) ? "" : tt - uu;
+        });
+      });
+    })();
+    if (!isNew) $("fDel").onclick = async function () {''')
+# (2b) Nhân viên: ghi rõ khoảng ngày đang áp cho giờ công và lịch sử chấm công
+swap('<div class="thead">Nhân viên · giờ công trong khoảng <span class="spacer"></span>', '<div class="thead">Giờ công <small class="ok nvrg" id="nvRgA"></small><span class="spacer"></span>')
+swap('<div class="thead">Lịch sử chấm công <span class="spacer"></span>', '<div class="thead">Lịch sử chấm công <small class="ok nvrg" id="nvRgB"></small><span class="spacer"></span>')
+# (3a) Hoạt động: ô thêm PT / tập tự do là ô tìm tên, nút thêm lớp cùng kiểu với các nút thêm khác
+swap('<input class="cliIn" data-pt="new" placeholder="+ Thêm buổi PT" autocomplete="off">', '<input class="cliIn qadd" data-pt="new" placeholder="Gõ tên để thêm buổi PT…" aria-label="Thêm buổi PT: gõ tên hội viên" autocomplete="off">')
+swap('<input class="grow" list="dlFreeHV" data-fr="new" placeholder="+ Thêm hội viên tập tự do">', '<input class="grow qadd" list="dlFreeHV" data-fr="new" placeholder="Gõ tên để thêm lượt tập tự do…" aria-label="Thêm lượt tập tự do: gõ tên hội viên" autocomplete="off">')
+# (3b) Kho hàng: bấm cả dòng để sửa như bấm cả dòng hội viên để xem hồ sơ
+swap('    var b = e.target.closest("button[data-act]"); if (b) editItem(b.closest("tr").dataset.id);\n',
+     '    var b = e.target.closest("button[data-act]"); if (b) { editItem(b.closest("tr").dataset.id); return; }\n'
+     '    var tr9 = e.target.closest("tr[data-id]"); if (tr9) editItem(tr9.dataset.id);\n')
+swap("/* Mở tab dùng gần nhất */", """/* Nhân viên: hiện khoảng ngày đang xem cạnh tiêu đề Giờ công và Lịch sử chấm công */
+(function () {
+  var f = document.getElementById("nvFrom"), t = document.getElementById("nvTo"), a = document.getElementById("nvRgA"), b = document.getElementById("nvRgB");
+  if (!f || !t || !a || !b) return;
+  function d(v) { var p = (v || "").split("-"); return p.length === 3 ? p[2] + "/" + p[1] : ""; }
+  function sync() { var s = d(f.value) && d(t.value) ? "· " + d(f.value) + " – " + d(t.value) : ""; a.textContent = s; b.textContent = s; }
+  ["nvFrom", "nvTo", "nvRange"].forEach(function (id) { var el = document.getElementById(id); if (el) el.addEventListener("change", function () { setTimeout(sync, 0); }); });
+  var seg = document.getElementById("nvSeg"); if (seg) seg.addEventListener("click", function () { setTimeout(sync, 0); });
+  document.querySelectorAll('nav.tabs .tab[data-tab="nv"], #moreSheet button[data-go="nv"]').forEach(function (x) { x.addEventListener("click", function () { setTimeout(sync, 0); }); });
+  setTimeout(sync, 400);
+})();
+
+/* Mở tab dùng gần nhất */""")
+
 # ---- Báo cáo xuất ra: dựng lại theo bản mẫu đã duyệt (de-xuat/bao-cao), nền sáng
 import re as _re
 _css = (ROOT / "tools" / "ui_rpt.css").read_text(encoding="utf-8")
