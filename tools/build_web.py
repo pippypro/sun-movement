@@ -28,7 +28,8 @@ def swap(s, old, new):
     return s.replace(old, new)
 
 
-src = read("artifact", "index.v2.html" if TEST else "index.html").replace("\r\n", "\n")
+# Tu 2026-12-16 ban chinh cung dung giao dien moi (index.v2.html, do tools/apply_ui.py dung tu artifact/index.html)
+src = read("artifact", "index.v2.html").replace("\r\n", "\n")
 
 # ---- 1. bo du lieu that ----
 private = set()  # ten, so dien thoai, email lay tu du lieu nhung san: dung de kiem tra lai o cuoi

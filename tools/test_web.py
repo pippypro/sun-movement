@@ -230,7 +230,7 @@ with sync_playwright() as pw:
     # ---- gia day rieng: dat trong ho so hoi vien, ap dung khi tap mot minh, dong bo len kho ----
     pay = "SHARED.classPay([{ mid: '%s', n: 'x' }], '02/12/2026').pay"
     check("giá riêng: chưa đặt thì theo thang chung", B.evaluate(pay % "tm2") == 70000, B.evaluate(pay % "tm2"))
-    B.click("tr[data-id='tm2'] button[data-act]"); B.wait_for_selector("#f_soloPay")
+    B.evaluate("SHARED.closeMemberDetail()"); B.click("tr[data-id='tm2'] td.who"); B.click("#mdEdit"); B.wait_for_selector("#f_soloPay")
     B.screenshot(path=os.path.join(shots, "web-gia-rieng.png"))
     B.fill("#f_soloPay", "50000"); B.click("#fYes"); B.wait_for_timeout(300)
     check("giá riêng: đặt 50.000 thì lớp một mình tính 50.000", B.evaluate(pay % "tm2") == 50000, B.evaluate(pay % "tm2"))
@@ -240,10 +240,10 @@ with sync_playwright() as pw:
     B.evaluate("document.getElementById('btnSave').click()")
     B.wait_for_function("document.getElementById('svStat').textContent.indexOf('Đã lưu') === 0", timeout=30000)
     check("giá riêng: lưu lên kho cùng hồ sơ", recs("hv")["tm2"].get("soloPay") == 50000, recs("hv")["tm2"])
-    B.click("tr[data-id='tm2'] button[data-act]"); B.wait_for_selector("#f_soloPay")
+    B.evaluate("SHARED.closeMemberDetail()"); B.click("tr[data-id='tm2'] td.who"); B.click("#mdEdit"); B.wait_for_selector("#f_soloPay")
     B.fill("#f_soloPay", ""); B.click("#fYes"); B.wait_for_timeout(300)
     check("giá riêng: xoá ô thì về thang chung", B.evaluate(pay % "tm2") == 70000)
-    B.click("tr[data-id='tm2'] button[data-act]"); B.wait_for_selector("#f_soloPay")
+    B.evaluate("SHARED.closeMemberDetail()"); B.click("tr[data-id='tm2'] td.who"); B.click("#mdEdit"); B.wait_for_selector("#f_soloPay")
     B.fill("#f_soloPay", "50000"); B.click("#fYes"); B.wait_for_timeout(300)
 
     # ---- B sua mot hoi vien: chi ghi phan thay doi, chi doc phan moi ----
@@ -300,7 +300,7 @@ with sync_playwright() as pw:
     B.on("download", lambda d: dlB.append(d.suggested_filename))
     B.evaluate("document.getElementById('bcPrint').click()")
     B.wait_for_timeout(2500)
-    check("báo cáo ngày (PC): tải cả báo cáo và file sao lưu", len(dlB) == 2 and dlB[0].startswith("bao-cao-ngay-") and dlB[1].endswith(".xlsx"), dlB)
+    check("báo cáo ngày (PC): tải cả báo cáo và file sao lưu", len(dlB) == 2 and dlB[0].startswith("bao-cao-hoat-dong-") and dlB[1].endswith(".xlsx"), dlB)
     P = new_device(b, {"width": 390, "height": 844}, "light",
                    ua="Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1")
     P.goto(URL); sign_in(P); wait_open(P); P.wait_for_timeout(1500)
@@ -308,7 +308,7 @@ with sync_playwright() as pw:
     P.on("download", lambda d: dlP.append(d.suggested_filename))
     P.evaluate("document.getElementById('bcPrint').click()")
     P.wait_for_timeout(2500)
-    check("báo cáo ngày (điện thoại): lần chạm đầu chỉ tải báo cáo", len(dlP) == 1 and dlP[0].startswith("bao-cao-ngay-"), dlP)
+    check("báo cáo ngày (điện thoại): lần chạm đầu chỉ tải báo cáo", len(dlP) == 1 and dlP[0].startswith("bao-cao-hoat-dong-"), dlP)
     check("báo cáo ngày (điện thoại): hiện nút tải file sao lưu", P.locator("#bcBak").count() == 1)
     if P.locator("#bcBak").count():
         P.evaluate("document.getElementById('bcBak').click()")
