@@ -888,25 +888,63 @@ swap("<span>Báo cáo ngày · ' + esc(dow", "<span>Báo cáo hoạt động · 
 swap("<title>B\\u00e1o c\\u00e1o ng\\u00e0y ' + esc(d)", "<title>Báo cáo hoạt động ' + esc(d)")
 swap('filename: "bao-cao-ngay-" + d', 'filename: "bao-cao-hoat-dong-" + d')
 
-# ---- Báo cáo xuất ra: nối lớp kiểu dáng mới vào sau CSS cũ (không đụng nội dung báo cáo)
+# ---- Nhân viên: chọn khoảng ngày bằng nút gạt như tab Tổng quan
+between('    <h1>Nhân viên</h1>\n', '      <select id="nvRange">',
+        '    <div class="nvtop" id="nvTop"><h1>Nhân viên</h1><span class="spacer"></span>\n'
+        '      <div id="nvSeg" role="group" aria-label="Khoảng thời gian">\n'
+        '        <button type="button" data-p="w" aria-pressed="false">Tuần này</button>\n'
+        '        <button type="button" data-p="m" aria-pressed="true">Tháng này</button>\n'
+        '        <button type="button" data-p="30" aria-pressed="false">30 ngày</button>\n'
+        '        <button type="button" data-p="c" aria-pressed="false">Tùy chọn</button>\n'
+        '      </div>\n'
+        '    </div>\n'
+        '    <div class="tb nvdates" id="nvDates" hidden>\n')
+swap('      <select id="nvRange">', '      <select id="nvRange" hidden aria-hidden="true" tabindex="-1">')
+swap("/* Mở tab dùng gần nhất */", """/* Nhân viên: nút gạt khoảng ngày (cùng kiểu với Tổng quan) điều khiển ô chọn cũ đang ẩn */
+(function () {
+  var seg = document.getElementById("nvSeg"), sel = document.getElementById("nvRange"), dts = document.getElementById("nvDates"), top = document.getElementById("nvTop"), add = document.getElementById("addNV");
+  if (!seg || !sel || !dts) return;
+  if (top && add) top.appendChild(add);
+  function sync() {
+    var v = sel.value;
+    [].forEach.call(seg.querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", b.dataset.p === v || (b.dataset.p === "c" && (v === "pw" || v === "pm")) ? "true" : "false"); });
+    dts.hidden = !(v === "c" || v === "pw" || v === "pm");
+  }
+  seg.addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-p]"); if (!b) return;
+    sel.value = b.dataset.p; sel.dispatchEvent(new Event("change", { bubbles: true })); sync();
+  });
+  ["nvFrom", "nvTo"].forEach(function (id) { var el = document.getElementById(id); if (el) el.addEventListener("change", function () { setTimeout(sync, 0); }); });
+  sel.addEventListener("change", function () { setTimeout(sync, 0); });
+  var o9 = SHARED.refreshNV; SHARED.refreshNV = function () { if (o9) o9.apply(this, arguments); sync(); };
+  sync(); setTimeout(sync, 400);
+})();
+
+/* Mở tab dùng gần nhất */""")
+
+# ---- Báo cáo xuất ra: dựng lại theo bản mẫu đã duyệt (de-xuat/bao-cao), nền sáng
 import re as _re
-_rpt = (ROOT / "tools" / "ui_rpt.css").read_text(encoding="utf-8")
-_rpt = _re.sub(r"/\*(?!==).*?\*/", "", _rpt, flags=_re.S)
+_css = (ROOT / "tools" / "ui_rpt.css").read_text(encoding="utf-8")
+_css = _re.sub(r"/\*.*?\*/", "", _css, flags=_re.S)
+_css = _re.sub(r"\s*\n\s*", "", _css).strip()
+assert _css and '"' not in _css and "\\" not in _css
+_js = (ROOT / "tools" / "ui_rpt.js").read_text(encoding="utf-8")
 
 
 def _part(name):
-    m = _re.search(r"/\*==%s==\*/(.*?)(?=/\*==|\Z)" % name, _rpt, _re.S)
-    css = _re.sub(r"\s*\n\s*", "", m.group(1)).strip()
-    assert css and '"' not in css and "\\" not in css, name
-    return css
+    m = _re.search(r"/\*==%s==\*/\n(.*?)(?=/\*==|\Z)" % name, _js, _re.S)
+    assert m, name
+    return m.group(1).rstrip() + "\n"
 
 
-swap('"@media print{body{background:#fff}.wrap{max-width:none;padding:0}',
-     '"' + _part("PRINT") + '" +\n    "@media print{body{background:#fff}.wrap{max-width:none;padding:0}')
-swap('"@media(max-width:640px){.slip .cols{grid-template-columns:1fr}}";',
-     '"@media(max-width:640px){.slip .cols{grid-template-columns:1fr}}" +\n    "' + _part("SLIP") + '";')
-swap('"@media(max-width:560px){.sumcards{grid-template-columns:1fr}.tsum th,.tsum td{padding:8px 7px;font-size:12px}}";',
-     '"@media(max-width:560px){.sumcards{grid-template-columns:1fr}.tsum th,.tsum td{padding:8px 7px;font-size:12px}}" +\n      "' + _part("SUM") + '";')
+_i = s.index("var LOGO = "); _i = s.index("\n", _i) + 1
+s = s[:_i] + _part("RPT") + s[_i:]
+between("  function printHTML() {", "  var PRINT_CSS = SHARED.PRINT_CSS = ", _part("DAY"))
+between("  var PRINT_CSS = SHARED.PRINT_CSS = ", '  $("bcPrint").addEventListener', '  var PRINT_CSS = SHARED.PRINT_CSS = "' + _css + '";\n')
+between("  var SLIP_CSS = ", "  function rowsOf(r) {", '  var SLIP_CSS = "";\n')
+between("  function slipHTML(r, mk) {", "  function slipDoc(body, title) {", _part("SLIP"))
+between('    var t5 = 0, t15 = 0, tt = 0, body = "";', '    var doc = slipDoc(html, "Bảng lương tổng hợp " + mk)', _part("SUM"))
+between("  function reportHTML(g) {", '  $("gvHtml").addEventListener', _part("GV"))
 
 DST.write_text(s, encoding="utf-8", newline="")
 print("Đã ghi", DST, len(s.encode("utf-8")), "byte · đổi", n_dots, "dấu ba chấm")

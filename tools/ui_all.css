@@ -282,3 +282,21 @@ main .meta{padding-left:0;margin-left:0}
   #tab-kh #khList tr.mrow{grid-template-columns:minmax(0,1fr) auto 32px;padding-right:6px}
   main #tab-kh #khList button.go{width:32px}
 }
+
+/* Nhân viên: đầu trang và nút gạt khoảng ngày giống hệt tab Tổng quan */
+#tab-nv .nvtop{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 16px}
+#tab-nv .nvtop h1{margin:0;font-size:24px}
+#tab-nv #nvSeg{display:inline-flex;background:var(--soft2);border-radius:8px;padding:2px;gap:0;min-width:0;max-width:100%}
+main #tab-nv #nvSeg button{background:none;box-shadow:none;border:0;min-height:36px;padding:0 12px;border-radius:6px;font-size:14px;font-weight:500;color:var(--ink2);white-space:nowrap;min-width:0}
+main #tab-nv #nvSeg button[aria-pressed="true"]{background:var(--text);color:var(--bg);font-weight:500}
+#tab-nv .nvdates{display:flex;align-items:center;gap:8px;margin:-4px 0 14px;justify-content:flex-end}
+#tab-nv .nvdates[hidden]{display:none}
+#tab-nv .nvdates .spacer{display:none}
+@media (max-width:899px){
+  #tab-nv .nvtop{gap:10px;margin:4px 0 12px}
+  #tab-nv .nvtop h1{font-size:22px;flex:1}
+  #tab-nv .nvtop .spacer{display:none}
+  #tab-nv #nvSeg{order:3;display:flex;width:100%}
+  main #tab-nv #nvSeg button{flex:1;padding:0 4px;min-height:44px!important;overflow:hidden;text-overflow:ellipsis}
+  #tab-nv .nvdates{justify-content:stretch}#tab-nv .nvdates input{flex:1;min-width:0}
+}
